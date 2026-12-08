@@ -7,7 +7,7 @@ function toast(message, type = 'success') {
     if (!container) return;
     
     const toastEl = document.createElement('div');
-    toastEl.className = `glass-panel toast toast-${type} px-4 py-3 rounded-xl flex items-center gap-2 text-sm font-medium`;
+    toastEl.className = `panel toast toast-${type}`;
     
     const icon = type === 'success' ? 'check_circle' : 'error';
     toastEl.innerHTML = `
@@ -143,19 +143,19 @@ async function initViewPage() {
                 const img = document.createElement('img');
                 img.src = data.url;
                 img.alt = data.filename;
-                img.className = 'max-w-full h-auto rounded-lg';
+                img.className = '';
                 contentDisplay.appendChild(img);
             } else {
                 const div = document.createElement('div');
-                div.className = 'file-display flex items-center gap-4';
+                div.className = 'file-display';
                 div.innerHTML = `
-                    <span class="material-symbols-outlined text-5xl text-on-surface-variant">description</span>
+                    <span class="material-symbols-outlined">description</span>
                     <div class="flex-1">
-                        <div class="font-semibold text-on-surface"></div>
-                        <div class="text-sm text-on-surface-variant">${formatFileSize(data.file_size)}</div>
+                        <div class="file-name"></div>
+                        <div class="file-size">${formatFileSize(data.file_size)}</div>
                     </div>
                 `;
-                div.querySelector('.font-semibold').textContent = data.filename;
+                div.querySelector('.file-name').textContent = data.filename;
                 contentDisplay.appendChild(div);
             }
         }
@@ -252,8 +252,8 @@ function initIndexPage() {
         const chip = document.createElement('div');
         chip.className = 'file-chip';
         chip.innerHTML = `
-            <span>📎 ${filename}</span>
-            <button title="Hapus">×</button>
+            <span class="chip-name">${filename}</span>
+            <button class="chip-remove" title="Hapus"><span class="material-symbols-outlined">close</span></button>
         `;
         chip.querySelector('button').addEventListener('click', () => {
             selectedFiles = selectedFiles.filter(f => f.name !== filename);
@@ -495,7 +495,7 @@ function renderHistory() {
                 <span>${timeAgo(item.created_at)}</span>
                 <span>${formatExpires(item.expires_at)}</span>
             </div>
-            <button class="history-delete" data-slug="${item.slug}" title="Hapus">🗑️</button>
+            <button class="history-delete" data-slug="${item.slug}" title="Hapus"><span class="material-symbols-outlined">delete</span></button>
         `;
         div.querySelector('.history-delete').addEventListener('click', () => {
             removeFromHistory(item.slug);

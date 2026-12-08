@@ -5,74 +5,44 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PASTEIN — Recent</title>
     <link rel="icon" href="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/pastey.png"/>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        background: '#0b1326',
-                        'surface-container': '#171f33',
-                        'surface-container-low': '#131b2e',
-                        'surface-container-high': '#222a3d',
-                        primary: '#adc6ff',
-                        secondary: '#89ceff',
-                        'on-surface': '#dae2fd',
-                        'on-surface-variant': '#c2c6d6',
-                        'outline-variant': '#424754'
-                    },
-                    fontFamily: {
-                        geist: ['Geist', 'sans-serif'],
-                        inter: ['Inter', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace']
-                    },
-                    borderRadius: {
-                        lg: '1rem',
-                        xl: '1.5rem',
-                        full: '9999px'
-                    }
-                }
-            }
-        }
-    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;1,400&family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet"/>
     <link rel="stylesheet" href="/static/style.css">
 </head>
-<body class="bg-background font-inter text-on-surface flex flex-col" style="min-height:100vh;">
-    <header class="border-b border-outline-variant px-6 py-4 shrink-0">
-        <div class="max-w-[1200px] mx-auto flex items-center gap-3">
-            <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/pastey.png" alt="Logo" class="w-8 h-8"/>
-            <h1 class="font-geist font-bold text-primary text-xl">PASTEIN</h1>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/pastey.png" alt="Logo"/>
+            <h1 class="wordmark">PASTEIN</h1>
         </div>
     </header>
 
-    <main class="max-w-[800px] w-full mx-auto px-4 py-8 flex-1">
-        <div class="flex items-center justify-between mb-6">
-            <h2 class="font-geist font-semibold text-2xl text-on-surface flex items-center gap-2">
-                <span class="material-symbols-outlined text-primary">history</span>
+    <main class="main-col">
+        <div class="recent-head">
+            <h2>
+                <span class="material-symbols-outlined">history</span>
                 Recent Pastes
             </h2>
-            <a href="/" class="btn-primary px-5 py-2.5 rounded-full font-geist font-semibold text-sm flex items-center gap-2">
-                <span class="material-symbols-outlined text-lg">add</span>
+            <a href="/" class="btn btn-accent">
+                <span class="material-symbols-outlined">add</span>
                 New Paste
             </a>
         </div>
 
-        <div id="loading-state" class="glass-panel rounded-xl p-8 text-center text-on-surface-variant font-mono text-sm">
+        <div id="loading-state" class="panel state-panel">
             Memuat...
         </div>
 
-        <div id="error-state" class="hidden glass-panel rounded-xl p-8 text-center">
-            <span class="material-symbols-outlined text-5xl text-on-surface-variant mb-3">error</span>
-            <p class="text-on-surface-variant">Gagal memuat daftar paste.</p>
+        <div id="error-state" class="hidden panel state-panel">
+            <span class="material-symbols-outlined">error</span>
+            <p>Gagal memuat daftar paste.</p>
         </div>
 
-        <div id="empty-state" class="hidden glass-panel rounded-xl p-8 text-center">
-            <span class="material-symbols-outlined text-5xl text-on-surface-variant mb-3">inventory_2</span>
-            <p class="text-on-surface-variant">Belum ada paste aktif</p>
+        <div id="empty-state" class="hidden panel state-panel">
+            <span class="material-symbols-outlined">inventory_2</span>
+            <p>Belum ada paste aktif</p>
         </div>
 
-        <div id="recent-list" class="hidden space-y-3"></div>
+        <div id="recent-list" class="recent-list hidden"></div>
     </main>
 
     <script>
@@ -111,26 +81,34 @@
             return e;
         }
 
+        function icon(name) {
+            const s = el('span', 'material-symbols-outlined');
+            s.textContent = name;
+            return s;
+        }
+
         function renderCard(item) {
-            const card = el('div', 'history-item rounded-xl');
+            const card = el('div', 'history-item');
             card.appendChild(el('span', 'history-type', item.type === 'file' ? 'file' : 'teks'));
 
-            const mid = el('div', 'flex-1 min-w-0');
+            const mid = el('div', 'recent-mid');
             const title = item.type === 'file'
                 ? item.filename + ' (' + fmtSize(item.file_size || 0) + ')'
                 : ((item.content || '').length > 50 ? item.content.slice(0, 50) + '…' : (item.content || ''));
-            const link = el('a', 'block font-mono text-sm text-primary hover:underline truncate', title || '(kosong)');
+            mid.appendChild(el('div', 'recent-title', title || '(kosong)'));
+
+            const link = el('a', 'recent-slug', '/' + item.slug);
             link.href = '/' + item.slug;
             mid.appendChild(link);
 
-            const meta = el('div', 'text-xs text-on-surface-variant font-mono mt-1');
-            meta.appendChild(el('span', '', timeAgo(item.created_at)));
-            meta.appendChild(el('span', 'mx-2', '·'));
-            meta.appendChild(el('span', '', expiresLabel(item)));
+            const meta = el('div', 'recent-meta');
+            meta.appendChild(el('span', null, timeAgo(item.created_at)));
+            meta.appendChild(el('span', 'dot', '·'));
+            meta.appendChild(el('span', null, expiresLabel(item)));
             mid.appendChild(meta);
             card.appendChild(mid);
 
-            const open = el('a', 'btn-primary px-4 py-2 rounded-full font-geist font-semibold text-xs flex items-center gap-1 shrink-0', 'Open');
+            const open = el('a', 'btn btn-quiet btn-compact', 'Open');
             open.href = '/' + item.slug;
             card.appendChild(open);
             return card;

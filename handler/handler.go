@@ -115,9 +115,6 @@ func (h *Handler) CreateSnippet(w http.ResponseWriter, r *http.Request) {
 		req.Language = "plaintext"
 	}
 	permanent := req.ExpiresIn == 0
-	if !permanent {
-		req.ExpiresIn = h.defaultExpiry
-	}
 
 	slug := generateSlug()
 	var expiresAt string
