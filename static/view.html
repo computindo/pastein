@@ -2,74 +2,69 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+    <meta name="theme-color" content="#171717"/>
+    <link rel="manifest" href="/manifest.webmanifest"/>
+    <link rel="apple-touch-icon" href="/static/icons/icon-192.png"/>
     <title>PASTEIN</title>
     <link rel="icon" href="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/pastey.png"/>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;1,400&family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet"/>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/base16/gruvbox-light-soft.min.css">
     <link rel="stylesheet" href="/static/style.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
 </head>
-<body>
-    <header class="site-header">
-        <div class="header-inner">
-            <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/pastey.png" alt="Logo"/>
-            <h1 class="wordmark">PASTEIN</h1>
+<body class="page-shell">
+    <!-- DesktopTopOverlay: kembali ke composer -->
+    <div class="top-overlay">
+        <div class="top-overlay-inner">
+            <a href="/" class="overlay-btn" title="Buat paste baru">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+            </a>
         </div>
-    </header>
+    </div>
 
-    <main class="main-col">
-        <div id="error-page" class="hidden panel state-panel">
-            <span class="material-symbols-outlined">error</span>
+    <main class="page-body">
+        <div id="error-page" class="hidden panel-card state-panel">
             <h2 id="error-title"></h2>
             <p id="error-message"></p>
-            <a href="/" class="btn btn-accent">
-                <span class="material-symbols-outlined">arrow_back</span>
+            <a href="/" class="btn-secondary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
                 Kembali
             </a>
         </div>
 
         <div id="view-content" class="hidden">
-            <div class="panel meta-bar">
-                <div class="meta-left">
-                    <span id="info-type" class="history-type"></span>
-                    <span id="info-lang-mime" class="meta-lang"></span>
+            <div class="panel-card">
+                <div class="meta-bar">
+                    <div class="meta-left">
+                        <span>Dibuat: <span id="info-created"></span></span>
+                        <span id="info-expires">Kedaluwarsa dalam: <span id="info-countdown" class="meta-countdown">—</span></span>
+                    </div>
+                    <div class="meta-right">
+                        <button type="button" id="copy-content-btn" class="btn-secondary">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                            Copy Isi
+                        </button>
+                    </div>
                 </div>
-                <div class="meta-right">
-                    <span>Dibuat: <span id="info-created"></span></span>
-                    <span id="info-expires">Kedaluwarsa: <span id="info-expires-date"></span></span>
+
+                <div id="content-display" class="content-display">
+                    <pre id="content-pre"></pre>
                 </div>
             </div>
 
-            <div id="content-display" class="panel content-display">
-                <pre id="content-pre"></pre>
-            </div>
-
-            <div class="action-row">
-                <button id="copy-link-btn" class="btn btn-quiet">
-                    <span class="material-symbols-outlined">link</span>
-                    Copy Link
-                </button>
-                <button id="copy-content-btn" class="btn btn-quiet">
-                    <span class="material-symbols-outlined">content_copy</span>
-                    Copy Isi
-                </button>
-                <a id="download-btn" class="hidden btn btn-quiet" download>
-                    <span class="material-symbols-outlined">download</span>
+            <div class="action-row hidden" id="action-row">
+                <a id="download-btn" class="hidden btn-secondary" download>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
                     Download
                 </a>
             </div>
-        </div>
-
-        <a href="/" class="back-link">
-            <span class="material-symbols-outlined">arrow_back</span>
-            Buat paste baru
-        </a>
+            </div>
     </main>
 
     <div id="toast-container"></div>
     <script src="/static/app.js"></script>
+    <script src="/static/sw-register.js"></script>
 </body>
 </html>

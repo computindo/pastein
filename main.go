@@ -60,6 +60,8 @@ func main() {
 
 	h := handler.New(store, baseURL, maxUpload, defaultExpiry)
 	r.Get("/", h.ServeIndex)
+	r.Get("/sw.js", h.ServeSW)
+	r.Get("/manifest.webmanifest", h.ServeManifest)
 	r.Get("/{slug}", h.ServeView)
 	r.Post("/api/snippets", h.CreateSnippet)
 	r.Post("/api/files", h.UploadFile)

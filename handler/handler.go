@@ -54,6 +54,18 @@ func (h *Handler) ServeIndex(w http.ResponseWriter, r *http.Request) {
 	http.ServeFile(w, r, h.staticDir+"/index.html")
 }
 
+// PWA: service worker & manifest HARUS dilayani dari root agar scope '/' mengontrol semua halaman.
+func (h *Handler) ServeSW(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
+	w.Header().Set("Service-Worker-Allowed", "/")
+	http.ServeFile(w, r, h.staticDir+"/sw.js")
+}
+
+func (h *Handler) ServeManifest(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/manifest+webmanifest")
+	http.ServeFile(w, r, h.staticDir+"/manifest.webmanifest")
+}
+
 func (h *Handler) ServeView(w http.ResponseWriter, r *http.Request) {
 	http.ServeFile(w, r, h.staticDir+"/view.html")
 }

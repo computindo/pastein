@@ -2,75 +2,103 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+    <meta name="theme-color" content="#171717"/>
+    <link rel="manifest" href="/manifest.webmanifest"/>
+    <link rel="apple-touch-icon" href="/static/icons/icon-192.png"/>
     <title>PASTEIN</title>
     <link rel="icon" href="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/pastey.png"/>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;1,400&family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet"/>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/base16/gruvbox-light-soft.min.css">
     <link rel="stylesheet" href="/static/style.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 </head>
 <body>
-    <header class="site-header">
-        <div class="header-inner">
-            <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/pastey.png" alt="Logo"/>
-            <h1 class="wordmark">PASTEIN</h1>
+    <!-- DesktopTopOverlay: satu tombol history — buka /recent -->
+    <div class="top-overlay" aria-hidden="false">
+        <div class="top-overlay-inner">
+            <a href="/recent" class="overlay-btn" title="Recent">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                    <path d="M3 3v5h5" />
+                    <path d="M12 7v5l4 2" />
+                </svg>
+            </a>
         </div>
-    </header>
+    </div>
 
-    <main id="main-content" style="height:calc(100vh - 59px);overflow-y:auto;">
-        <div class="main-col">
-            <div class="hero">
-                <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/webp/pastey.webp" alt="PASTEIN">
-                <p class="tagline">&ldquo;a simple notepad for copy-pasted across devices&rdquo;</p>
+    <main class="draft-page">
+        <div class="draft-col">
+            <!-- Empty state ala ConversationDraftEmptyState: logo Z outline + greeting per jam -->
+            <div class="empty-state" id="empty-state">
+                <div class="empty-logo" aria-hidden="true">
+                    <svg viewBox="0 0 400 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M398.97 0.5L147.576 319.5H1.03027L37.5996 273.081L120.167 169.603L120.171 169.598L215.342 47.5605L215.343 47.5615L252.424 0.5H398.97ZM264.544 273.271H372.527L336.082 319.498H189.886L202.642 303.307C217.584 284.34 240.398 273.271 264.544 273.271ZM209.164 0.5L202.786 8.58887C183.782 32.6885 154.782 46.752 124.091 46.752H25.9805L62.4268 0.5H209.164Z" stroke="currentColor"/>
+                    </svg>
+                </div>
+                <p class="greeting" id="greeting">Selamat datang</p>
             </div>
 
-            <div class="expiry-row">
-                <span class="material-symbols-outlined">schedule</span>
-                <label for="expiry-select">Kedaluwarsa:</label>
-                <select id="expiry-select" class="select">
-                    <option value="3600">1 Jam</option>
-                    <option value="86400" selected>24 Jam</option>
-                    <option value="604800">7 Hari</option>
-                    <option value="2592000">30 Hari</option>
-                    <option value="custom">Custom</option>
-                    <option value="0">Permanen</option>
-                </select>
-            </div>
-            <div id="custom-expiry" class="custom-expiry hidden">
-                <input type="number" id="custom-value" class="text-input" min="1" value="1">
-                <select id="custom-unit" class="select">
-                    <option value="3600">Jam</option>
-                    <option value="86400">Hari</option>
-                </select>
-            </div>
+            <!-- Composer: outer (contextHeader) + inner input card — persis ConversationComposer -->
+            <form class="composer-outer" id="drop-zone" onsubmit="return false;">
+                <div class="context-header">
+                    <!-- Behavior: Uiverse.io by mrhyddenn (popular-sheep-67, MIT) — visual di-adaptasi ke token ZCode dark -->
+                    <button type="button" id="attach-btn" class="uiv-btn" title="Lampirkan file">
+                        <span class="uiv-plus"></span>
+                        <span class="uiv-txt">Lampirkan</span>
+                    </button>
+                    <span class="expiry-pill">
+                        <div class="pill-select-wrap" id="expiry-dd">
+                            <button type="button" class="pill-select" id="expiry-dd-btn" aria-haspopup="listbox">
+                                <span id="expiry-dd-label">24 Jam</span>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                            </button>
+                            <div class="pill-menu" id="expiry-dd-menu" role="listbox" hidden>
+                                <div class="pill-option" data-value="3600" role="option">1 Jam</div>
+                                <div class="pill-option selected" data-value="86400" role="option">24 Jam</div>
+                                <div class="pill-option" data-value="604800" role="option">7 Hari</div>
+                                <div class="pill-option" data-value="2592000" role="option">30 Hari</div>
+                                <div class="pill-option" data-value="custom" role="option">Custom</div>
+                                <div class="pill-option" data-value="0" role="option">Permanen</div>
+                            </div>
+                            <select id="expiry-select" class="sr-only-select" tabindex="-1" aria-hidden="true">
+                                <option value="3600">1 Jam</option>
+                                <option value="86400" selected>24 Jam</option>
+                                <option value="604800">7 Hari</option>
+                                <option value="2592000">30 Hari</option>
+                                <option value="custom">Custom</option>
+                                <option value="0">Permanen</option>
+                            </select>
+                        </div>
+                        <span id="custom-expiry" class="custom-expiry hidden">
+                            <input type="number" id="custom-value" class="text-ctl" min="1" value="1">
+                            <select id="custom-unit" class="select-ctl">
+                                <option value="3600">Jam</option>
+                                <option value="86400">Hari</option>
+                            </select>
+                        </span>
+                    </span>
+                </div>
+                <div class="composer-card">
+                    <div class="attach-pills" id="file-chips"></div>
+                    <input type="file" id="file-input" class="hidden" multiple accept="*/*">
 
-            <div id="file-chips" class="file-chips"></div>
+                    <textarea id="content-input" class="composer-input" placeholder="Tempel teks atau file..." rows="2"></textarea>
 
-            <div id="drop-zone" class="panel composer">
-                <button id="attach-btn" class="icon-btn" title="Lampirkan file">
-                    <span class="material-symbols-outlined">attach_file</span>
-                </button>
-                <input type="file" id="file-input" class="hidden" multiple accept="*/*">
-
-                <textarea
-                    id="content-input"
-                    placeholder="Tempel teks atau file..."
-                    class="textarea-input"
-                    rows="1"
-                ></textarea>
-
-                <button id="submit-btn" class="btn btn-accent">
-                    <span class="material-symbols-outlined">send</span>
-                    <span class="btn-label">Buat</span>
-                </button>
-            </div>
+                    <div class="composer-toolbar">
+                        <div class="toolbar-right">
+                            <button type="button" id="submit-btn" class="send-btn" disabled aria-label="Buat paste">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
 
             <section id="result-section" class="hidden">
-                <div class="panel result-bar">
+                <div class="result-strip">
                     <a id="result-url" href="#" target="_blank"></a>
-                    <button id="copy-btn" class="btn btn-quiet">
-                        <span class="material-symbols-outlined">content_copy</span>
+                    <button type="button" id="copy-btn" class="btn-secondary">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
                         Copy
                     </button>
                 </div>
@@ -79,9 +107,7 @@
             <section id="history-section" class="history-section hidden">
                 <div class="history-head">
                     <h2>Riwayat</h2>
-                    <button id="clear-history-btn" class="btn btn-ghost">
-                        Hapus semua
-                    </button>
+                    <button type="button" id="clear-history-btn" class="btn-ghost-text">Hapus semua</button>
                 </div>
                 <div id="history-list" class="history-list"></div>
             </section>
@@ -90,5 +116,70 @@
 
     <div id="toast-container"></div>
     <script src="/static/app.js"></script>
+    <script>
+    // Dropdown expiry custom — popover ala ZCode; select asli tetap sumber nilai app.js
+    (function () {
+        const wrap = document.getElementById('expiry-dd');
+        const btn = document.getElementById('expiry-dd-btn');
+        const menu = document.getElementById('expiry-dd-menu');
+        const label = document.getElementById('expiry-dd-label');
+        const sel = document.getElementById('expiry-select');
+        const opts = [...menu.querySelectorAll('.pill-option')];
+
+        function close() { menu.hidden = true; wrap.classList.remove('open'); }
+        function open() { menu.hidden = false; wrap.classList.add('open'); }
+
+        btn.addEventListener('click', () => menu.hidden ? open() : close());
+        document.addEventListener('click', (e) => { if (!wrap.contains(e.target)) close(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+
+        opts.forEach((o) => {
+            o.addEventListener('click', () => {
+                opts.forEach((x) => x.classList.toggle('selected', x === o));
+                label.textContent = o.textContent;
+                sel.value = o.dataset.value;
+                sel.dispatchEvent(new Event('change', { bubbles: true }));
+                close();
+            });
+        });
+    })();
+
+    // Greeting per jam — mekanik persis getChatEmptyGreetingMessageId (batas 5/9/12/14/18/23)
+    (function () {
+        const el = document.getElementById('greeting');
+        function greetingText(h) {
+            if (h >= 5 && h < 9) return 'Pagi, siap ketika kamu siap';
+            if (h >= 9 && h < 12) return 'Selamat pagi, mau paste apa hari ini?';
+            if (h >= 12 && h < 14) return 'Selamat siang, ada yang mau dipaste?';
+            if (h >= 14 && h < 18) return 'Selamat sore, tinggal tempel dan bagikan';
+            if (h >= 18 && h < 23) return 'Selamat malam, paste terakhir sebelum tidur?';
+            return 'Masih melek? Tempel dulu, kirim linknya';
+        }
+        function apply() { el.textContent = greetingText(new Date().getHours()); }
+        apply();
+        setInterval(apply, 60000);
+    })();
+
+    // Adaptive greeting font-size 20-30px ala resolveGreetingFontSizePx
+    (function () {
+        const container = document.getElementById('empty-state');
+        const p = document.getElementById('greeting');
+        function fit() {
+            const probe = document.createElement('span');
+            probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font-weight:500;font-size:30px;line-height:1.2;';
+            probe.textContent = p.textContent;
+            document.body.appendChild(probe);
+            const natural = probe.getBoundingClientRect().width;
+            probe.remove();
+            const avail = p.getBoundingClientRect().width;
+            const size = (avail <= 0 || natural <= 0 || avail >= natural) ? 30
+                : Math.max(20, Math.min(30, Math.floor(30 * (avail / natural))));
+            container.style.setProperty('--greeting-size', size + 'px');
+        }
+        fit();
+        window.addEventListener('resize', fit);
+    })();
+    </script>
+    <script src="/static/sw-register.js"></script>
 </body>
 </html>

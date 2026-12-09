@@ -7,11 +7,13 @@ function toast(message, type = 'success') {
     if (!container) return;
     
     const toastEl = document.createElement('div');
-    toastEl.className = `panel toast toast-${type}`;
-    
-    const icon = type === 'success' ? 'check_circle' : 'error';
+    toastEl.className = `toast toast-${type}`;
+
+    const icon = type === 'success'
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/></svg>'
+        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>';
     toastEl.innerHTML = `
-        <span class="material-symbols-outlined">${icon}</span>
+        ${icon}
         <span>${message}</span>
     `;
     
@@ -73,31 +75,41 @@ async function initViewPage() {
     }
 
     function renderView(data) {
-        const infoType = document.getElementById('info-type');
-        const infoLangMime = document.getElementById('info-lang-mime');
         const infoCreated = document.getElementById('info-created');
-        const infoExpiresDate = document.getElementById('info-expires-date');
         const contentDisplay = document.getElementById('content-display');
         const contentPre = document.getElementById('content-pre');
         const copyContentBtn = document.getElementById('copy-content-btn');
         const downloadBtn = document.getElementById('download-btn');
-
-        infoType.textContent = data.type === 'text' ? 'Teks' : 'File';
+        const actionRow = document.getElementById('action-row');
+        const expiresLive = document.getElementById('info-expires');
+        const countdownEl = document.getElementById('info-countdown');
 
         const created = new Date(data.created_at);
         infoCreated.textContent = created.toLocaleString('id-ID');
 
-        if (data.permanent) {
-            infoExpiresDate.textContent = 'Permanen';
-        } else if (data.expires_at) {
-            const expires = new Date(data.expires_at);
-            infoExpiresDate.textContent = expires.toLocaleString('id-ID');
+        // Timer kedaluwarsa live — tick tiap detik; permanen = teks statis
+        if (data.permanent || !data.expires_at) {
+            countdownEl.textContent = 'Permanen';
+        } else {
+            const expiresAt = new Date(data.expires_at).getTime();
+            let timer = null;
+            const tick = () => {
+                const sisa = expiresAt - Date.now();
+                if (sisa <= 0) {
+                    countdownEl.textContent = 'Kedaluwarsa';
+                    if (timer) clearInterval(timer);
+                    return;
+                }
+                countdownEl.textContent = formatCountdown(sisa);
+            };
+            tick();
+            timer = setInterval(tick, 1000);
         }
 
         if (data.type === 'text') {
-            infoLangMime.textContent = data.language || 'plaintext';
             copyContentBtn.classList.remove('hidden');
             downloadBtn.classList.add('hidden');
+            actionRow.classList.add('hidden');
 
             if (data.language === 'markdown') {
                 contentPre.classList.add('hidden');
@@ -118,22 +130,10 @@ async function initViewPage() {
                 contentPre.textContent = data.content;
                 contentPre.classList.remove('hidden');
             }
-
-            copyContentBtn.addEventListener('click', () => {
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                    navigator.clipboard.writeText(data.content).then(() => {
-                        toast('✓ Isi disalin!', 'success');
-                    }).catch(() => {
-                        fallbackCopy(data.content);
-                    });
-                } else {
-                    fallbackCopy(data.content);
-                }
-            });
         } else {
-            infoLangMime.textContent = data.mime_type || 'unknown';
             copyContentBtn.classList.add('hidden');
             downloadBtn.classList.remove('hidden');
+            actionRow.classList.remove('hidden');
             downloadBtn.href = data.url;
             downloadBtn.setAttribute('download', data.filename);
 
@@ -149,7 +149,7 @@ async function initViewPage() {
                 const div = document.createElement('div');
                 div.className = 'file-display';
                 div.innerHTML = `
-                    <span class="material-symbols-outlined">description</span>
+                    <span class="file-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:100%;height:100%;"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg></span>
                     <div class="flex-1">
                         <div class="file-name"></div>
                         <div class="file-size">${formatFileSize(data.file_size)}</div>
@@ -160,18 +160,28 @@ async function initViewPage() {
             }
         }
 
-        document.getElementById('copy-link-btn').addEventListener('click', () => {
-            const url = window.location.href;
+        copyContentBtn.addEventListener('click', () => {
             if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(url).then(() => {
-                    toast('✓ Link disalin!', 'success');
+                navigator.clipboard.writeText(data.content).then(() => {
+                    toast('Isi disalin!', 'success');
                 }).catch(() => {
-                    fallbackCopy(url);
+                    fallbackCopy(data.content);
                 });
             } else {
-                fallbackCopy(url);
+                fallbackCopy(data.content);
             }
         });
+    }
+
+    function formatCountdown(ms) {
+        const s = Math.floor(ms / 1000);
+        const d = Math.floor(s / 86400);
+        const h = Math.floor((s % 86400) / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const sec = s % 60;
+        const pad = (n) => String(n).padStart(2, '0');
+        if (d > 0) return d + 'h ' + pad(h) + ':' + pad(m) + ':' + pad(sec);
+        return pad(h) + ':' + pad(m) + ':' + pad(sec);
     }
 
     function formatFileSize(bytes) {
@@ -201,6 +211,11 @@ function initIndexPage() {
     const fileChips = document.getElementById('file-chips');
     const content = document.getElementById('content-input');
     const createBtn = document.getElementById('submit-btn');
+
+    const updateSendState = () => {
+        createBtn.disabled = selectedFiles.length === 0 && !content.value.trim();
+    };
+    updateSendState();
 
     expirySelect.addEventListener('change', () => {
         if (expirySelect.value === 'custom') {
@@ -250,21 +265,24 @@ function initIndexPage() {
 
     function addFileChip(filename) {
         const chip = document.createElement('div');
-        chip.className = 'file-chip';
+        chip.className = 'attach-pill';
         chip.innerHTML = `
-            <span class="chip-name">${filename}</span>
-            <button class="chip-remove" title="Hapus"><span class="material-symbols-outlined">close</span></button>
+            <span class="pill-name">${filename}</span>
+            <button class="pill-remove" title="Hapus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
         `;
         chip.querySelector('button').addEventListener('click', () => {
             selectedFiles = selectedFiles.filter(f => f.name !== filename);
             chip.remove();
+            updateSendState();
         });
         fileChips.appendChild(chip);
+        updateSendState();
     }
 
     content.addEventListener('input', () => {
         content.style.height = 'auto';
         content.style.height = Math.min(content.scrollHeight, 300) + 'px';
+        updateSendState();
     });
 
     createBtn.addEventListener('click', async () => {
@@ -490,12 +508,12 @@ function renderHistory() {
         div.className = 'history-item';
         div.innerHTML = `
             <span class="history-type">${item.type === 'text' ? 'teks' : 'file'}</span>
-            <a href="${item.url}" target="_blank">/${item.slug}</a>
+            <a class="history-link" href="${item.url}" target="_blank">/${item.slug}</a>
             <div class="history-meta">
                 <span>${timeAgo(item.created_at)}</span>
                 <span>${formatExpires(item.expires_at)}</span>
             </div>
-            <button class="history-delete" data-slug="${item.slug}" title="Hapus"><span class="material-symbols-outlined">delete</span></button>
+            <button class="icon-btn history-delete" data-slug="${item.slug}" title="Hapus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button>
         `;
         div.querySelector('.history-delete').addEventListener('click', () => {
             removeFromHistory(item.slug);
