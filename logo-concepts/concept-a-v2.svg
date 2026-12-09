@@ -1,0 +1,10 @@
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <title>PASTEIN — Foldsheet</title>
+  <!-- A v2: dog-ear sheet 45°, bold slash lepas dari sudut lipatan, menembus rim kanan-atas -->
+  <circle cx="128" cy="128" r="99" stroke="#000000" stroke-width="13"/>
+  <g transform="rotate(-15 128 128)">
+    <path d="M74 68 H144 L188 112 V188 H74 Z" stroke="#000000" stroke-width="13"/>
+    <path d="M144 68 L188 112 L144 112 Z" stroke="#000000" stroke-width="13"/>
+    <path d="M188 112 L244 56" stroke="#000000" stroke-width="21"/>
+  </g>
+</svg>

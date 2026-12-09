@@ -54,6 +54,18 @@ func (h *Handler) ServeIndex(w http.ResponseWriter, r *http.Request) {
 	http.ServeFile(w, r, h.staticDir+"/index.html")
 }
 
+// PWA: service worker & manifest HARUS dilayani dari root agar scope '/' mengontrol semua halaman.
+func (h *Handler) ServeSW(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
+	w.Header().Set("Service-Worker-Allowed", "/")
+	http.ServeFile(w, r, h.staticDir+"/sw.js")
+}
+
+func (h *Handler) ServeManifest(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/manifest+webmanifest")
+	http.ServeFile(w, r, h.staticDir+"/manifest.webmanifest")
+}
+
 func (h *Handler) ServeView(w http.ResponseWriter, r *http.Request) {
 	http.ServeFile(w, r, h.staticDir+"/view.html")
 }
@@ -70,6 +82,22 @@ func (h *Handler) ServeFile(w http.ResponseWriter, r *http.Request) {
 	if item.Type != "file" {
 		http.Error(w, `{"error":"not found"}`, http.StatusNotFound)
 		return
+	}
+
+	// Burn (file): marker SEBELUM serve — pembaca pertama tetap dapat isi,
+	// berikutnya 404 persis ("gak bisa di serve lagi"). Metadata di-keep sampai TTL
+	// habis (cleanup expiry yang purge total); isi sudah tidak bisa di-serve lagi.
+	if item.Burn && item.Burned {
+		http.Error(w, `{"error":"not found"}`, http.StatusNotFound)
+		return
+	}
+	if item.Burn {
+		item.Burned = true
+		if err := h.store.Save(item); err != nil {
+			logger.Error("Burn", "failed to mark file "+slug+": "+err.Error())
+		} else {
+			logger.Info("Burn", "file "+slug+" burned on first serve")
+		}
 	}
 
 	http.ServeFile(w, r, item.FilePath)
@@ -94,6 +122,7 @@ type SnippetRequest struct {
 	Content   string `json:"content"`
 	Language  string `json:"language"`
 	ExpiresIn int    `json:"expires_in"`
+	Burn      bool   `json:"burn"`
 }
 
 type SnippetResponse struct {
@@ -101,6 +130,7 @@ type SnippetResponse struct {
 	URL       string     `json:"url"`
 	ExpiresAt *time.Time `json:"expires_at"`
 	Type      string     `json:"type"`
+	Burn      bool       `json:"burn"`
 }
 
 func (h *Handler) CreateSnippet(w http.ResponseWriter, r *http.Request) {
@@ -114,10 +144,11 @@ func (h *Handler) CreateSnippet(w http.ResponseWriter, r *http.Request) {
 	if req.Language == "" {
 		req.Language = "plaintext"
 	}
-	permanent := req.ExpiresIn == 0
-	if !permanent {
-		req.ExpiresIn = h.defaultExpiry
+	// Burn after read: TTL dipaksa 1 jam (3600s) — dihapus otomatis walau tak pernah dibaca
+	if req.Burn {
+		req.ExpiresIn = 3600
 	}
+	permanent := req.ExpiresIn == 0
 
 	slug := generateSlug()
 	var expiresAt string
@@ -146,6 +177,7 @@ func (h *Handler) CreateSnippet(w http.ResponseWriter, r *http.Request) {
 		Content:   req.Content,
 		Language:  req.Language,
 		Permanent: permanent,
+		Burn:      req.Burn,
 		CreatedAt: now,
 		ExpiresAt: expiresAt,
 	}
@@ -160,6 +192,7 @@ func (h *Handler) CreateSnippet(w http.ResponseWriter, r *http.Request) {
 		URL:       h.baseURL + "/" + slug,
 		ExpiresAt: expiresTime,
 		Type:      "text",
+		Burn:      req.Burn,
 	}
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(resp)

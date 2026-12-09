@@ -5,6 +5,8 @@ import (
 	"net/http"
 	"net/url"
 	"time"
+
+	"pastein/logger"
 )
 
 func (h *Handler) GetSnippet(w http.ResponseWriter, r *http.Request) {
@@ -24,11 +26,26 @@ func (h *Handler) GetSnippet(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	// Burn (text): marker SEBELUM serve — menutup race double-read (tercepat menang).
+	// Metadata di-keep sampai TTL habis supaya baca kedua dapat 410 "burned" (bukan 404 generik);
+	// isi sudah tidak bisa di-serve lagi. Cleanup expiry yang purge total saat TTL habis.
+	if item.Burn && item.Burned {
+		http.Error(w, `{"error":"burned"}`, http.StatusGone)
+		return
+	}
+	if item.Burn {
+		item.Burned = true
+		if err := h.store.Save(item); err != nil {
+			logger.Error("Burn", "failed to mark "+slug+": "+err.Error())
+		}
+	}
+
 	resp := map[string]interface{}{
 		"slug":       item.Slug,
 		"type":       item.Type,
 		"created_at": item.CreatedAt,
 		"permanent":  item.Permanent,
+		"burn":       item.Burn,
 	}
 
 	if !item.Permanent && item.ExpiresAt != "" {
@@ -47,6 +64,11 @@ func (h *Handler) GetSnippet(w http.ResponseWriter, r *http.Request) {
 		resp["url"] = h.baseURL + "/files/" + item.Slug + "/" + url.PathEscape(item.Filename)
 	}
 
+	data, err := json.Marshal(resp)
+	if err != nil {
+		http.Error(w, `{"error":"internal server error"}`, http.StatusInternalServerError)
+		return
+	}
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(resp)
+	w.Write(data)
 }

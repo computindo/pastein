@@ -2,122 +2,195 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+    <meta name="theme-color" content="#171717"/>
+    <link rel="manifest" href="/manifest.webmanifest"/>
+    <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png"/>
     <title>PASTEIN</title>
-    <link rel="icon" href="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/pastey.png"/>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        background: '#0b1326',
-                        'surface-container': '#171f33',
-                        'surface-container-low': '#131b2e',
-                        'surface-container-high': '#222a3d',
-                        primary: '#adc6ff',
-                        secondary: '#89ceff',
-                        'on-surface': '#dae2fd',
-                        'on-surface-variant': '#c2c6d6',
-                        'outline-variant': '#424754'
-                    },
-                    fontFamily: {
-                        geist: ['Geist', 'sans-serif'],
-                        inter: ['Inter', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace']
-                    },
-                    borderRadius: {
-                        lg: '1rem',
-                        xl: '1.5rem',
-                        full: '9999px'
-                    }
-                }
-            }
-        }
-    </script>
-    <link rel="stylesheet" href="/static/style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <link rel="icon" href="/static/icons/favicon.ico"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/base16/gruvbox-light-soft.min.css">
+    <link rel="stylesheet" href="/static/style.css?v=burn6">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 </head>
-<body class="bg-background font-inter text-on-surface flex flex-col" style="height:100vh;overflow:hidden;">
-    <header class="border-b border-outline-variant px-6 py-4 shrink-0">
-        <div class="max-w-[1200px] mx-auto flex items-center gap-3">
-            <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/pastey.png" alt="Logo" class="w-8 h-8"/>
-            <h1 class="font-geist font-bold text-primary text-xl">PASTEIN</h1>
+<body>
+    <!-- DesktopTopOverlay: satu tombol history — buka /recent -->
+    <div class="top-overlay" aria-hidden="false">
+        <div class="top-overlay-inner">
+            <a href="/recent" class="overlay-btn" title="Recent">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                    <path d="M3 3v5h5" />
+                    <path d="M12 7v5l4 2" />
+                </svg>
+            </a>
         </div>
-    </header>
+    </div>
 
-    <main id="main-content" class="w-full flex flex-col main-layout" style="height:calc(100vh - 73px);overflow-y:auto;">
-        <div class="max-w-[800px] w-full mx-auto px-4">
-        <div class="flex flex-col items-center mb-8">
-            <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/webp/pastey.webp" alt="PASTEIN" class="w-20 h-20 mb-5">
-            <p class="text-center text-on-surface-variant" style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 1.1rem;">&ldquo;a simple notepad for copy-pasted across devices&rdquo;</p>
-        </div>
-        <div class="mb-4">
-            <label class="flex items-center gap-2 text-on-surface-variant text-sm font-mono">
-                <span class="material-symbols-outlined text-lg">schedule</span>
-                Kedaluwarsa:
-                <select id="expiry-select" class="glass-panel px-3 py-1.5 rounded-lg bg-transparent border-none outline-none cursor-pointer font-mono text-sm">
-                    <option value="3600">1 Jam</option>
-                    <option value="86400" selected>24 Jam</option>
-                    <option value="604800">7 Hari</option>
-                    <option value="2592000">30 Hari</option>
-                    <option value="custom">Custom</option>
-                    <option value="0">Permanen</option>
-                </select>
-            </label>
-            <div id="custom-expiry" class="hidden mt-2 ml-8 flex items-center gap-2">
-                <input type="number" id="custom-value" min="1" value="1" class="w-20 px-3 py-1.5 rounded-lg bg-surface-container border border-outline-variant text-on-surface font-mono text-sm">
-                <select id="custom-unit" class="glass-panel px-3 py-1.5 rounded-lg bg-transparent border-none outline-none cursor-pointer font-mono text-sm">
-                    <option value="3600">Jam</option>
-                    <option value="86400">Hari</option>
-                </select>
+    <main class="draft-page">
+        <div class="draft-col">
+            <!-- Empty state ala ConversationDraftEmptyState: logo Z outline + greeting per jam -->
+            <div class="empty-state" id="empty-state">
+                <div class="empty-logo" aria-hidden="true">
+                    <svg viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="128" cy="128" r="99" stroke="currentColor" stroke-width="13"/>
+                        <g transform="rotate(-15 128 128)">
+                            <path d="M98 82 H74 V174 H98" stroke="currentColor" stroke-width="13"/>
+                            <path d="M158 82 H182 V174 H158" stroke="currentColor" stroke-width="13"/>
+                            <path d="M118 182 L230 70" stroke="currentColor" stroke-width="21"/>
+                        </g>
+                    </svg>
+                </div>
+                <p class="greeting" id="greeting">Selamat datang</p>
             </div>
-        </div>
+            <form id="paste-form" class="composer-outer">
+                <div class="context-header">
+                    <!-- Attach (Uiverse mrhyddenn popular-sheep-67 adapted) -->
+                    <button type="button" id="attach-btn" class="uiv-btn" aria-label="Lampirkan file">
+                        <span class="uiv-plus"></span>
+                        <span class="uiv-txt">Lampirkan</span>
+                    </button>
+                    <!-- Expiry dropdown popover ala ZCode -->
+                    <div class="pill-select-wrap" id="expiry-dd">
+                        <button type="button" id="expiry-dd-btn" class="pill-select" aria-haspopup="listbox">
+                            <span id="expiry-dd-label">1 Jam</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                        </button>
+                        <div class="pill-menu" id="expiry-dd-menu" role="listbox" hidden>
+                            <button type="button" class="pill-option selected" data-value="3600">1 Jam</button>
+                            <button type="button" class="pill-option" data-value="86400">24 Jam</button>
+                            <button type="button" class="pill-option" data-value="604800">7 Hari</button>
+                            <button type="button" class="pill-option" data-value="2592000">30 Hari</button>
+                            <button type="button" class="pill-option" data-value="custom">Custom</button>
+                            <button type="button" class="pill-option" data-value="0">Permanen</button>
+                        </div>
+                    </div>
+                    <select id="expiry-select" class="sr-only-select" tabindex="-1" aria-hidden="true">
+                        <option value="3600" selected>1 Jam</option>
+                        <option value="86400">24 Jam</option>
+                        <option value="604800">7 Hari</option>
+                        <option value="2592000">30 Hari</option>
+                        <option value="custom">Custom</option>
+                        <option value="0">Permanen</option>
+                    </select>
+                    <span id="custom-expiry" class="custom-expiry hidden">
+                        <input type="number" id="custom-value" class="text-ctl" min="1" value="1">
+                        <select id="custom-unit" class="select-ctl">
+                            <option value="3600">Jam</option>
+                            <option value="86400">Hari</option>
+                        </select>
+                    </span>
+                    <!-- Burn after read checkbox (From Uiverse.io by SelfMadeSystem - uiverse.io/SelfMadeSystem/green-bobcat-29 · MIT License, Copyright (c) SelfMadeSystem) -->
+                    <!-- Teks label (From Uiverse.io by chase2k25 · diadaptasi: checkbox pembungkus dibuang — sisakan teks; biru saat checked, bukan hover) -->
+                    <label class="burn-check" title="Burn after read — paste dihapus otomatis setelah dibaca sekali (maks simpan 1 jam)">
+                        <input type="checkbox" id="burn-flag" aria-label="Burn after read">
+                        <svg viewBox="0 0 64 64" height="2em" width="2em">
+                            <path d="M 0 16 V 56 A 8 8 90 0 0 8 64 H 56 A 8 8 90 0 0 64 56 V 8 A 8 8 90 0 0 56 0 H 8 A 8 8 90 0 0 0 8 V 16 L 32 48 L 64 16 V 8 A 8 8 90 0 0 56 0 H 8 A 8 8 90 0 0 0 8 V 56 A 8 8 90 0 0 8 64 H 56 A 8 8 90 0 0 64 56 V 16" pathLength="575.0541381835938" class="path"></path>
+                        </svg>
+                        <span class="burn-text">Burn after read</span>
+                    </label>
+                </div>
+                <div class="composer-card">
+                    <div class="attach-pills" id="file-chips"></div>
+                    <input type="file" id="file-input" class="hidden" multiple accept="*/*">
 
-        <div class="flex-1 flex flex-col justify-center"><div id="file-chips" class="flex flex-wrap gap-2 mb-3"></div>
+                    <textarea id="content-input" class="composer-input" placeholder="Tempel teks atau file..." rows="2"></textarea>
 
-        <div id="drop-zone" class="glass-panel rounded-xl textarea-focus p-3 flex items-end gap-2 transition-all overflow-hidden">
-            <button id="attach-btn" class="p-2 rounded-lg hover:bg-surface-container-high transition-colors shrink-0" title="Lampirkan file">
-                <span class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors">attach_file</span>
-            </button>
-            <input type="file" id="file-input" class="hidden" multiple accept="*/*">
+                    <div class="composer-toolbar">
+                        <div class="toolbar-right">
+                            <button type="button" id="submit-btn" class="send-btn" disabled aria-label="Buat paste">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
 
-            <textarea 
-                id="content-input" 
-                placeholder="Tempel teks atau file..."
-                class="textarea-input flex-1 min-w-0 bg-transparent border-none outline-none resize-none font-mono text-sm text-on-surface placeholder-on-surface-variant/50 min-h-[48px] max-h-[300px] overflow-hidden"
-                rows="1"
-            ></textarea>
+            <section id="result-section" class="hidden">
+                <div class="result-strip">
+                    <a id="result-url" class="result-url" href="#" target="_blank"></a>
+                    <button type="button" id="copy-btn" class="btn-secondary">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                        Copy
+                    </button>
+                </div>
+            </section>
 
-            <button id="submit-btn" class="btn-primary p-3 rounded-full font-geist font-semibold text-sm flex items-center gap-1 transition-all shrink-0"><span class="material-symbols-outlined text-lg">send</span><span class="hidden sm:inline ml-1">Buat</span></button>
-        </div>
-
-        <section id="result-section" class="hidden mt-6">
-            <div class="glass-panel rounded-xl p-4 flex items-center gap-3">
-                <a id="result-url" href="#" target="_blank" class="flex-1 font-mono text-sm text-primary hover:underline truncate"></a>
-                <button id="copy-btn" class="px-4 py-1.5 rounded-full border border-outline-variant text-on-surface-variant text-sm font-medium hover:bg-surface-container-high transition-colors flex items-center gap-1">
-                    <span class="material-symbols-outlined text-base">content_copy</span>
-                    Copy
-                </button>
-            </div>
-        </section>
-
-        <section id="history-section" class="hidden mt-8">
-            <div class="flex items-center justify-between mb-4">
-                <h2 class="font-geist font-semibold text-lg text-on-surface">Riwayat</h2>
-                <button id="clear-history-btn" class="px-3 py-1 rounded-full border border-outline-variant text-on-surface-variant text-xs font-medium hover:bg-surface-container-high transition-colors">
-                    Hapus semua
-                </button>
-            </div>
-            <div id="history-list" class="space-y-2"></div>
-        </section></div>
+            <section id="history-section" class="history-section hidden">
+                <div class="history-head">
+                    <h2>Riwayat</h2>
+                    <button type="button" id="clear-history-btn" class="btn-ghost-text">Hapus semua</button>
+                </div>
+                <div id="history-list" class="history-list"></div>
+            </section>
         </div>
     </main>
 
-    <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2"></div>
-    <script src="/static/app.js"></script>
+    <div id="toast-container"></div>
+    <script src="/static/app.js?v=burn6"></script>
+    <script>
+    // Dropdown expiry custom — popover ala ZCode; select asli tetap sumber nilai app.js
+    (function () {
+        const wrap = document.getElementById('expiry-dd');
+        const btn = document.getElementById('expiry-dd-btn');
+        const menu = document.getElementById('expiry-dd-menu');
+        const label = document.getElementById('expiry-dd-label');
+        const sel = document.getElementById('expiry-select');
+        const opts = [...menu.querySelectorAll('.pill-option')];
+
+        function close() { menu.hidden = true; wrap.classList.remove('open'); }
+        function open() { menu.hidden = false; wrap.classList.add('open'); }
+
+        btn.addEventListener('click', () => menu.hidden ? open() : close());
+        document.addEventListener('click', (e) => { if (!wrap.contains(e.target)) close(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+
+        opts.forEach((o) => {
+            o.addEventListener('click', () => {
+                opts.forEach((x) => x.classList.toggle('selected', x === o));
+                label.textContent = o.textContent;
+                sel.value = o.dataset.value;
+                sel.dispatchEvent(new Event('change', { bubbles: true }));
+                close();
+            });
+        });
+    })();
+
+    // Greeting per jam — mekanik persis getChatEmptyGreetingMessageId (batas 5/9/12/14/18/23)
+    (function () {
+        const el = document.getElementById('greeting');
+        function greetingText(h) {
+            if (h >= 5 && h < 9) return 'Pagi, siap ketika kamu siap';
+            if (h >= 9 && h < 12) return 'Selamat pagi, mau paste apa hari ini?';
+            if (h >= 12 && h < 14) return 'Selamat siang, ada yang mau dipaste?';
+            if (h >= 14 && h < 18) return 'Selamat sore, tinggal tempel dan bagikan';
+            if (h >= 18 && h < 23) return 'Selamat malam, paste terakhir sebelum tidur?';
+            return 'Masih melek? Tempel dulu, kirim linknya';
+        }
+        function apply() { el.textContent = greetingText(new Date().getHours()); }
+        apply();
+        setInterval(apply, 60000);
+    })();
+
+    // Adaptive greeting font-size 20-30px ala resolveGreetingFontSizePx
+    (function () {
+        const container = document.getElementById('empty-state');
+        const p = document.getElementById('greeting');
+        function fit() {
+            const probe = document.createElement('span');
+            probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font-weight:500;font-size:30px;line-height:1.2;';
+            probe.textContent = p.textContent;
+            document.body.appendChild(probe);
+            const natural = probe.getBoundingClientRect().width;
+            probe.remove();
+            const avail = p.getBoundingClientRect().width;
+            const size = (avail <= 0 || natural <= 0 || avail >= natural) ? 30
+                : Math.max(20, Math.min(30, Math.floor(30 * (avail / natural))));
+            container.style.setProperty('--greeting-size', size + 'px');
+        }
+        fit();
+        window.addEventListener('resize', fit);
+    })();
+    </script>
+    <script src="/static/sw-register.js?v=burn6"></script>
 </body>
 </html>
-<!-- test no rebuild -->

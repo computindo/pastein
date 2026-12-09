@@ -18,6 +18,8 @@ type Item struct {
 	FileSize  int64  `json:"file_size"`
 	MimeType  string `json:"mime_type"`
 	Permanent bool   `json:"permanent"`
+	Burn      bool   `json:"burn"`
+	Burned    bool   `json:"burned"`
 	CreatedAt string `json:"created_at"`
 	ExpiresAt string `json:"expires_at"`
 }
@@ -132,6 +134,9 @@ func (s *Storage) ListRecent() ([]*Item, error) {
 			if expires, err := time.Parse(time.RFC3339, item.ExpiresAt); err == nil && time.Now().After(expires) {
 				continue
 			}
+		}
+		if item.Burn && item.Burned {
+			continue // sudah diburn — tidak tampil di recent
 		}
 		items = append(items, item)
 	}
