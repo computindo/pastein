@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
     <meta name="theme-color" content="#171717"/>
     <link rel="manifest" href="/manifest.webmanifest"/>
-    <link rel="apple-touch-icon" href="/static/icons/icon-192.png"/>
+    <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png"/>
     <title>PASTEIN</title>
-    <link rel="icon" href="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/pastey.png"/>
+    <link rel="icon" href="/static/icons/favicon.ico"/>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/base16/gruvbox-light-soft.min.css">
-    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/style.css?v=logoB">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 </head>
 <body>
@@ -31,51 +31,53 @@
             <!-- Empty state ala ConversationDraftEmptyState: logo Z outline + greeting per jam -->
             <div class="empty-state" id="empty-state">
                 <div class="empty-logo" aria-hidden="true">
-                    <svg viewBox="0 0 400 320" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M398.97 0.5L147.576 319.5H1.03027L37.5996 273.081L120.167 169.603L120.171 169.598L215.342 47.5605L215.343 47.5615L252.424 0.5H398.97ZM264.544 273.271H372.527L336.082 319.498H189.886L202.642 303.307C217.584 284.34 240.398 273.271 264.544 273.271ZM209.164 0.5L202.786 8.58887C183.782 32.6885 154.782 46.752 124.091 46.752H25.9805L62.4268 0.5H209.164Z" stroke="currentColor"/>
+                    <svg viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="128" cy="128" r="99" stroke="currentColor" stroke-width="13"/>
+                        <g transform="rotate(-15 128 128)">
+                            <path d="M98 82 H74 V174 H98" stroke="currentColor" stroke-width="13"/>
+                            <path d="M158 82 H182 V174 H158" stroke="currentColor" stroke-width="13"/>
+                            <path d="M118 182 L230 70" stroke="currentColor" stroke-width="21"/>
+                        </g>
                     </svg>
                 </div>
                 <p class="greeting" id="greeting">Selamat datang</p>
             </div>
-
-            <!-- Composer: outer (contextHeader) + inner input card — persis ConversationComposer -->
-            <form class="composer-outer" id="drop-zone" onsubmit="return false;">
+            <form id="paste-form" class="composer-outer">
                 <div class="context-header">
-                    <!-- Behavior: Uiverse.io by mrhyddenn (popular-sheep-67, MIT) — visual di-adaptasi ke token ZCode dark -->
-                    <button type="button" id="attach-btn" class="uiv-btn" title="Lampirkan file">
+                    <!-- Attach (Uiverse mrhyddenn popular-sheep-67 adapted) -->
+                    <button type="button" id="attach-btn" class="uiv-btn" aria-label="Lampirkan file">
                         <span class="uiv-plus"></span>
                         <span class="uiv-txt">Lampirkan</span>
                     </button>
-                    <span class="expiry-pill">
-                        <div class="pill-select-wrap" id="expiry-dd">
-                            <button type="button" class="pill-select" id="expiry-dd-btn" aria-haspopup="listbox">
-                                <span id="expiry-dd-label">24 Jam</span>
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-                            </button>
-                            <div class="pill-menu" id="expiry-dd-menu" role="listbox" hidden>
-                                <div class="pill-option" data-value="3600" role="option">1 Jam</div>
-                                <div class="pill-option selected" data-value="86400" role="option">24 Jam</div>
-                                <div class="pill-option" data-value="604800" role="option">7 Hari</div>
-                                <div class="pill-option" data-value="2592000" role="option">30 Hari</div>
-                                <div class="pill-option" data-value="custom" role="option">Custom</div>
-                                <div class="pill-option" data-value="0" role="option">Permanen</div>
-                            </div>
-                            <select id="expiry-select" class="sr-only-select" tabindex="-1" aria-hidden="true">
-                                <option value="3600">1 Jam</option>
-                                <option value="86400" selected>24 Jam</option>
-                                <option value="604800">7 Hari</option>
-                                <option value="2592000">30 Hari</option>
-                                <option value="custom">Custom</option>
-                                <option value="0">Permanen</option>
-                            </select>
+                    <!-- Expiry dropdown popover ala ZCode -->
+                    <div class="pill-select-wrap" id="expiry-dd">
+                        <button type="button" id="expiry-dd-btn" class="pill-select" aria-haspopup="listbox">
+                            <span id="expiry-dd-label">24 Jam</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                        </button>
+                        <div class="pill-menu" id="expiry-dd-menu" role="listbox" hidden>
+                            <button type="button" class="pill-option" data-value="3600">1 Jam</button>
+                            <button type="button" class="pill-option selected" data-value="86400">24 Jam</button>
+                            <button type="button" class="pill-option" data-value="604800">7 Hari</button>
+                            <button type="button" class="pill-option" data-value="2592000">30 Hari</button>
+                            <button type="button" class="pill-option" data-value="custom">Custom</button>
+                            <button type="button" class="pill-option" data-value="0">Permanen</button>
                         </div>
-                        <span id="custom-expiry" class="custom-expiry hidden">
-                            <input type="number" id="custom-value" class="text-ctl" min="1" value="1">
-                            <select id="custom-unit" class="select-ctl">
-                                <option value="3600">Jam</option>
-                                <option value="86400">Hari</option>
-                            </select>
-                        </span>
+                    </div>
+                    <select id="expiry-select" class="sr-only-select" tabindex="-1" aria-hidden="true">
+                        <option value="3600">1 Jam</option>
+                        <option value="86400" selected>24 Jam</option>
+                        <option value="604800">7 Hari</option>
+                        <option value="2592000">30 Hari</option>
+                        <option value="custom">Custom</option>
+                        <option value="0">Permanen</option>
+                    </select>
+                    <span id="custom-expiry" class="custom-expiry hidden">
+                        <input type="number" id="custom-value" class="text-ctl" min="1" value="1">
+                        <select id="custom-unit" class="select-ctl">
+                            <option value="3600">Jam</option>
+                            <option value="86400">Hari</option>
+                        </select>
                     </span>
                 </div>
                 <div class="composer-card">
@@ -96,7 +98,7 @@
 
             <section id="result-section" class="hidden">
                 <div class="result-strip">
-                    <a id="result-url" href="#" target="_blank"></a>
+                    <a id="result-url" class="result-url" href="#" target="_blank"></a>
                     <button type="button" id="copy-btn" class="btn-secondary">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
                         Copy
@@ -115,7 +117,7 @@
     </main>
 
     <div id="toast-container"></div>
-    <script src="/static/app.js"></script>
+    <script src="/static/app.js?v=logoB"></script>
     <script>
     // Dropdown expiry custom — popover ala ZCode; select asli tetap sumber nilai app.js
     (function () {
@@ -180,6 +182,6 @@
         window.addEventListener('resize', fit);
     })();
     </script>
-    <script src="/static/sw-register.js"></script>
+    <script src="/static/sw-register.js?v=logoB"></script>
 </body>
 </html>

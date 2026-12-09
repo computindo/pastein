@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><title>PASTEIN</title><g transform="translate(-30.85 -30.85) scale(1.241)" fill="none">
+  
+  <!-- B v2: slash start bebas dari bracket kiri, T-cross bersih di bar kanan, bebas serif, menembus rim -->
+  <circle cx="128" cy="128" r="99" stroke="#000000" stroke-width="13"/>
+  <g transform="rotate(-15 128 128)">
+    <path d="M98 82 H74 V174 H98" stroke="#000000" stroke-width="13"/>
+    <path d="M158 82 H182 V174 H158" stroke="#000000" stroke-width="13"/>
+    <path d="M118 182 L230 70" stroke="#000000" stroke-width="21"/>
+  </g>
+</g></svg>

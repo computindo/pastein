@@ -131,8 +131,8 @@ body { position: relative; }
     left: 50%;
     top: 50%;
     transform: translate(-50%, calc(-50% - 40px));
-    aspect-ratio: 5 / 4;
-    width: min(72vw, 25rem);
+    aspect-ratio: 1 / 1;
+    width: min(72vw, 21rem);
     color: var(--foreground-subtlest);
     -webkit-mask-image: linear-gradient(to bottom, black 0%, transparent 70%, transparent 100%);
     mask-image: linear-gradient(to bottom, black 0%, transparent 70%, transparent 100%);

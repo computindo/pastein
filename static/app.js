@@ -225,7 +225,7 @@ function initIndexPage() {
         }
     });
 
-    const dropZone = document.getElementById('drop-zone');
+    const dropZone = document.getElementById('paste-form');
 
     attachBtn.addEventListener('click', () => {
         fileInput.click();

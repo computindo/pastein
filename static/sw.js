@@ -3,14 +3,14 @@
    fallback cache; /api/* passthrough (paste selalu segar). */
 const CACHE_VERSION = 'pastein-v1';
 const ASSETS = [
-    '/',
+    '/?logoB',
     '/recent',
-    '/static/style.css',
-    '/static/app.js',
-    '/static/sw-register.js',
-    '/manifest.webmanifest',
-    '/static/icons/icon-192.png',
-    '/static/icons/icon-512.png'
+    '/static/style.css?v=logoB',
+    '/static/app.js?v=logoB',
+    '/static/sw-register.js?v=logoB',
+    '/manifest.webmanifest?v=logoB',
+    '/static/icons/icon-192.png?v=logoB',
+    '/static/icons/icon-512.png?v=logoB'
 ];
 
 self.addEventListener('install', (event) => {
@@ -39,7 +39,7 @@ self.addEventListener('fetch', (event) => {
     if (url.origin !== self.location.origin) return;      // CDN (fonts, hljs, marked) passthrough
     if (url.pathname.startsWith('/api/')) return;         // data paste selalu segar
 
-    const isStatic = url.pathname.startsWith('/static/') || url.pathname.startsWith('/icons/') || url.pathname === '/manifest.webmanifest';
+    const isStatic = url.pathname.startsWith('/static/') || url.pathname.startsWith('/icons/') || url.pathname === '/manifest.webmanifest?v=logoB';
 
     if (!isStatic) {
         // Halaman: network-first, fallback ke cache saat offline
@@ -52,7 +52,7 @@ self.addEventListener('fetch', (event) => {
             } catch {
                 const cache = await caches.open(CACHE_VERSION);
                 return (await cache.match(req, { ignoreSearch: true }))
-                    || (await cache.match('/'))
+                    || (await cache.match('/?logoB'))
                     || new Response('offline', { status: 503 });
             }
         })());
