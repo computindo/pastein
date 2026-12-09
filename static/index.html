@@ -9,7 +9,7 @@
     <title>PASTEIN</title>
     <link rel="icon" href="/static/icons/favicon.ico"/>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/base16/gruvbox-light-soft.min.css">
-    <link rel="stylesheet" href="/static/style.css?v=logoB">
+    <link rel="stylesheet" href="/static/style.css?v=burn6">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 </head>
 <body>
@@ -52,12 +52,12 @@
                     <!-- Expiry dropdown popover ala ZCode -->
                     <div class="pill-select-wrap" id="expiry-dd">
                         <button type="button" id="expiry-dd-btn" class="pill-select" aria-haspopup="listbox">
-                            <span id="expiry-dd-label">24 Jam</span>
+                            <span id="expiry-dd-label">1 Jam</span>
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
                         </button>
                         <div class="pill-menu" id="expiry-dd-menu" role="listbox" hidden>
-                            <button type="button" class="pill-option" data-value="3600">1 Jam</button>
-                            <button type="button" class="pill-option selected" data-value="86400">24 Jam</button>
+                            <button type="button" class="pill-option selected" data-value="3600">1 Jam</button>
+                            <button type="button" class="pill-option" data-value="86400">24 Jam</button>
                             <button type="button" class="pill-option" data-value="604800">7 Hari</button>
                             <button type="button" class="pill-option" data-value="2592000">30 Hari</button>
                             <button type="button" class="pill-option" data-value="custom">Custom</button>
@@ -65,8 +65,8 @@
                         </div>
                     </div>
                     <select id="expiry-select" class="sr-only-select" tabindex="-1" aria-hidden="true">
-                        <option value="3600">1 Jam</option>
-                        <option value="86400" selected>24 Jam</option>
+                        <option value="3600" selected>1 Jam</option>
+                        <option value="86400">24 Jam</option>
                         <option value="604800">7 Hari</option>
                         <option value="2592000">30 Hari</option>
                         <option value="custom">Custom</option>
@@ -79,6 +79,15 @@
                             <option value="86400">Hari</option>
                         </select>
                     </span>
+                    <!-- Burn after read checkbox (From Uiverse.io by SelfMadeSystem - uiverse.io/SelfMadeSystem/green-bobcat-29 · MIT License, Copyright (c) SelfMadeSystem) -->
+                    <!-- Teks label (From Uiverse.io by chase2k25 · diadaptasi: checkbox pembungkus dibuang — sisakan teks; biru saat checked, bukan hover) -->
+                    <label class="burn-check" title="Burn after read — paste dihapus otomatis setelah dibaca sekali (maks simpan 1 jam)">
+                        <input type="checkbox" id="burn-flag" aria-label="Burn after read">
+                        <svg viewBox="0 0 64 64" height="2em" width="2em">
+                            <path d="M 0 16 V 56 A 8 8 90 0 0 8 64 H 56 A 8 8 90 0 0 64 56 V 8 A 8 8 90 0 0 56 0 H 8 A 8 8 90 0 0 0 8 V 16 L 32 48 L 64 16 V 8 A 8 8 90 0 0 56 0 H 8 A 8 8 90 0 0 0 8 V 56 A 8 8 90 0 0 8 64 H 56 A 8 8 90 0 0 64 56 V 16" pathLength="575.0541381835938" class="path"></path>
+                        </svg>
+                        <span class="burn-text">Burn after read</span>
+                    </label>
                 </div>
                 <div class="composer-card">
                     <div class="attach-pills" id="file-chips"></div>
@@ -117,7 +126,7 @@
     </main>
 
     <div id="toast-container"></div>
-    <script src="/static/app.js?v=logoB"></script>
+    <script src="/static/app.js?v=burn6"></script>
     <script>
     // Dropdown expiry custom — popover ala ZCode; select asli tetap sumber nilai app.js
     (function () {
@@ -182,6 +191,6 @@
         window.addEventListener('resize', fit);
     })();
     </script>
-    <script src="/static/sw-register.js?v=logoB"></script>
+    <script src="/static/sw-register.js?v=burn6"></script>
 </body>
 </html>

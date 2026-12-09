@@ -33,6 +33,12 @@ func (h *Handler) UploadFile(w http.ResponseWriter, r *http.Request) {
 		expiresIn, _ = strconv.Atoi(expiresInStr)
 	}
 
+	// Burn after read: TTL dipaksa 1 jam — dihapus otomatis walau tak pernah dibaca
+	burn := r.FormValue("burn") == "1"
+	if burn {
+		expiresIn = 3600
+	}
+
 	slug := generateSlug()
 	permanent := expiresIn == 0
 	var expiresAt string
@@ -84,6 +90,7 @@ func (h *Handler) UploadFile(w http.ResponseWriter, r *http.Request) {
 		FileSize:  size,
 		MimeType:  header.Header.Get("Content-Type"),
 		Permanent: permanent,
+		Burn:      burn,
 		CreatedAt: now,
 		ExpiresAt: expiresAt,
 	}
@@ -99,6 +106,7 @@ func (h *Handler) UploadFile(w http.ResponseWriter, r *http.Request) {
 		URL:       h.baseURL + "/" + slug,
 		ExpiresAt: expiresTime,
 		Type:      "file",
+		Burn:      burn,
 	}
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(resp)

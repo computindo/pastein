@@ -46,17 +46,21 @@ async function initViewPage() {
         const data = await response.json();
 
         if (response.status === 404) {
-            showError('Tidak Ditemukan', 'Paste yang Anda cari tidak ada atau sudah dihapus.');
+            showError('404', 'Not Found', 'The resource requested could not be found on this server!');
             return;
         }
 
         if (response.status === 410) {
-            showError('Sudah Kedaluwarsa', 'Paste ini sudah melewati waktu kedaluwarsa dan tidak lagi tersedia.');
+            if (data && data.error === 'burned') {
+                showError('410', 'Sudah Diburn', 'Paste ini dihapus otomatis setelah dibaca sekali.');
+            } else {
+                showError('410', 'Sudah Kedaluwarsa', 'Paste ini sudah melewati waktu kedaluwarsa dan tidak lagi tersedia.');
+            }
             return;
         }
 
         if (!response.ok) {
-            showError('Kesalahan', data.error || 'Terjadi kesalahan saat memuat paste.');
+            showError(String(response.status), 'Kesalahan', data.error || 'Terjadi kesalahan saat memuat paste.');
             return;
         }
 
@@ -64,10 +68,11 @@ async function initViewPage() {
         viewContent.classList.remove('hidden');
     } catch (err) {
         console.error('Fetch error:', err);
-        showError('Kesalahan Jaringan', 'Tidak dapat terhubung ke server.');
+        showError('ERR', 'Kesalahan Jaringan', 'Tidak dapat terhubung ke server.');
     }
 
-    function showError(title, message) {
+    function showError(code, title, message) {
+        document.getElementById('error-code').textContent = code;
         document.getElementById('error-title').textContent = title;
         document.getElementById('error-message').textContent = message;
         errorPage.classList.remove('hidden');
@@ -211,6 +216,7 @@ function initIndexPage() {
     const fileChips = document.getElementById('file-chips');
     const content = document.getElementById('content-input');
     const createBtn = document.getElementById('submit-btn');
+    const burnFlag = document.getElementById('burn-flag');
 
     const updateSendState = () => {
         createBtn.disabled = selectedFiles.length === 0 && !content.value.trim();
@@ -285,6 +291,14 @@ function initIndexPage() {
         updateSendState();
     });
 
+    // Enter = kirim di desktop (pointer presisi); Shift+Enter = newline; HP/tab tak berubah (pointer coarse)
+    content.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+        if (!window.matchMedia('(pointer: fine)').matches) return;
+        e.preventDefault();
+        if (!createBtn.disabled) createBtn.click();
+    });
+
     createBtn.addEventListener('click', async () => {
         const textContent = content.value.trim();
         
@@ -296,6 +310,8 @@ function initIndexPage() {
         createBtn.disabled = true;
 
         try {
+            // Burn flag di-capture sekali — reset checkbox tidak memengaruhi item berikutnya dalam loop
+            const burn = burnFlag ? burnFlag.checked : false;
             const expires = getExpiresIn();
 
             if (selectedFiles.length > 0) {
@@ -303,6 +319,7 @@ function initIndexPage() {
                     const formData = new FormData();
                     formData.append('file', file);
                     formData.append('expires_in', expires.toString());
+                    formData.append('burn', burn ? '1' : '');
                     
                     const response = await fetch('/api/files', {
                         method: 'POST',
@@ -330,7 +347,8 @@ function initIndexPage() {
                     body: JSON.stringify({
                         content: textContent,
                         language: language,
-                        expires_in: expires
+                        expires_in: expires,
+                        burn: burn
                     })
                 });
 
@@ -341,6 +359,7 @@ function initIndexPage() {
                     showResult(realUrl, 'text', new Date().toISOString(), data.expires_at || '');
                     content.value = '';
                     content.style.height = 'auto';
+                    if (burnFlag) burnFlag.checked = false;
                     toast('✓ Link berhasil dibuat!', 'success');
                 } else {
                     toast('✗ Gagal membuat link', 'error');
@@ -398,6 +417,8 @@ function initIndexPage() {
     }
 
     function getExpiresIn() {
+        // Burn after read: expiry dipaksa 1 jam — dropdown diabaikan
+        if (burnFlag && burnFlag.checked) return 3600;
         const expiry = expirySelect.value;
         if (expiry === 'custom') {
             const value = parseInt(document.getElementById('custom-value').value) || 1;

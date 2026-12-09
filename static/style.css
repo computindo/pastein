@@ -116,7 +116,7 @@ body { position: relative; }
 
 .empty-state {
     position: relative;
-    margin-bottom: 40px;
+    margin-bottom: 56px;
     display: flex;
     width: 100%;
     flex-direction: column;
@@ -130,9 +130,9 @@ body { position: relative; }
     position: absolute;
     left: 50%;
     top: 50%;
-    transform: translate(-50%, calc(-50% - 40px));
+    transform: translate(-50%, calc(-50% - 28px));
     aspect-ratio: 1 / 1;
-    width: min(72vw, 21rem);
+    width: min(76vw, 25rem);
     color: var(--foreground-subtlest);
     -webkit-mask-image: linear-gradient(to bottom, black 0%, transparent 70%, transparent 100%);
     mask-image: linear-gradient(to bottom, black 0%, transparent 70%, transparent 100%);
@@ -313,6 +313,8 @@ body { position: relative; }
     color: var(--foreground);
     cursor: pointer;
     white-space: nowrap;
+    background: none;
+    border: none;
 }
 
 .pill-option:hover { background: var(--hover); }
@@ -362,6 +364,64 @@ body { position: relative; }
 }
 
 .custom-expiry .select-ctl option { background: #262626; color: #e5e5e5; }
+
+/* ---------- Burn after read ----------
+   From Uiverse.io by SelfMadeSystem - @url:https://uiverse.io/SelfMadeSystem/green-bobcat-29
+   MIT License, Copyright (c) SelfMadeSystem (SelfMadeSystem)
+   CSS/HTML source dipertahankan persis (stroke putih, 2em, display:none);
+   hanya class .container di-rename .burn-check agar tidak bentrok. */
+
+.burn-check {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  /* digeser kanan dari dropdown — permintaan user 09-12-26 */
+  margin-left: 12px;
+}
+
+.burn-check input {
+  display: none;
+}
+
+.burn-check svg {
+  overflow: visible;
+  /* size dikecilkan dari 2em (28px) → 1.5em (21px) → 1.25em (17px) — permintaan user 09-12-26 */
+  width: 1.25em;
+  height: 1.25em;
+}
+
+.burn-check .path {
+  fill: none;
+  stroke: white;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke-dasharray 0.5s ease, stroke-dashoffset 0.5s ease;
+  stroke-dasharray: 241 9999999;
+  stroke-dashoffset: 0;
+}
+
+.burn-check input:checked ~ svg .path {
+  stroke-dasharray: 70.5096664428711 9999999;
+  stroke-dashoffset: -262.2723388671875;
+}
+
+/* Teks label — From Uiverse.io by chase2k25 (diadaptasi):
+   checkbox pembungkus dibuang — sisakan teks; biru saat CHECKED (bukan hover);
+   peer-checked Tailwind = sibling selector input:checked ~ .burn-text. */
+
+.burn-text {
+  margin-left: 12px;
+  color: #374151;
+  font-weight: 500;
+  transition: color 300ms;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.burn-check input:checked ~ .burn-text {
+  color: #3b82f6;
+}
 
 /* ---------- composer input card (ChatPromptEditor shell) ---------- */
 
@@ -727,6 +787,54 @@ body { position: relative; }
 
 .action-row.hidden { display: none !important; }
 
+/* ---------- error page (spec template user 09-12-26: bg #000, teks #555, Arial) ---------- */
+
+.error-page {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #000000;
+    color: #555555;
+    font-family: Arial, Helvetica, sans-serif;
+    text-align: center;
+    padding: 0 16px;
+    user-select: none;
+    overflow: hidden;
+}
+
+.error-code {
+    margin: 0;
+    font-size: 110px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.025em;
+    color: #555555;
+}
+
+.error-title {
+    margin: 8px 0 12px;
+    font-size: 24px;
+    font-weight: 700;
+    color: #555555;
+}
+
+.error-message {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 400;
+    color: #555555;
+}
+
+@media (min-width: 640px) {
+    .error-code { font-size: 150px; }
+    .error-title { font-size: 30px; }
+    .error-message { font-size: 15px; }
+}
+
 /* ---------- states ---------- */
 
 .state-panel { padding: 36px 14px; text-align: center; color: var(--foreground-subtle); font-size: 14px; }
@@ -742,6 +850,7 @@ body { position: relative; }
     align-items: center;
     justify-content: space-between;
     gap: 12px;
+    margin-top: 40px;
     margin-bottom: 16px;
 }
 
@@ -878,9 +987,17 @@ body { position: relative; }
 }
 
 @media (max-width: 640px) {
-    .draft-page { justify-content: flex-start; padding-top: 12vh; }
+    .draft-page { justify-content: flex-start; padding-top: 72px; }
 
-    .empty-state { margin-bottom: 28px; }
+    .recent-head { margin-top: 56px; }
+
+    .empty-state { margin-bottom: 6px; min-height: 272px; }
+
+    /* fade bayangan logo dipanjangkan di mobile — shadow menyatu ke arah composer */
+    .empty-logo {
+        -webkit-mask-image: linear-gradient(to bottom, black 0%, transparent 88%, transparent 100%);
+        mask-image: linear-gradient(to bottom, black 0%, transparent 88%, transparent 100%);
+    }
 
     .greeting { font-size: 20px !important; }
 
@@ -913,8 +1030,13 @@ body { position: relative; }
 
 @supports (padding: env(safe-area-inset-top)) {
     .draft-page {
-        padding-top: calc(16px + env(safe-area-inset-top));
         padding-bottom: calc(40px + env(safe-area-inset-bottom));
+    }
+
+    @media (max-width: 640px) {
+        .draft-page {
+            padding-top: calc(72px + env(safe-area-inset-top));
+        }
     }
 
     .top-overlay-inner { padding-left: calc(12px + env(safe-area-inset-left)); margin-left: 0; }
@@ -926,4 +1048,9 @@ body { position: relative; }
 
 @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; animation: none !important; }
+
+    /* pengecualian diminta user 09-12-26: animasi centang burn harus tetap jalan walau reduce-motion */
+    .burn-check .path {
+        transition: stroke-dasharray 0.5s ease, stroke-dashoffset 0.5s ease !important;
+    }
 }

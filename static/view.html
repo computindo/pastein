@@ -9,7 +9,7 @@
     <title>PASTEIN</title>
     <link rel="icon" href="/static/icons/favicon.ico"/>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/base16/gruvbox-light-soft.min.css">
-    <link rel="stylesheet" href="/static/style.css?v=logoB">
+    <link rel="stylesheet" href="/static/style.css?v=burn6">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
@@ -25,13 +25,10 @@
     </div>
 
     <main class="page-body">
-        <div id="error-page" class="hidden panel-card state-panel">
-            <h2 id="error-title"></h2>
-            <p id="error-message"></p>
-            <a href="/" class="btn-secondary">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
-                Kembali
-            </a>
+        <div id="error-page" class="error-page hidden">
+            <h1 id="error-code" class="error-code">404</h1>
+            <h2 id="error-title" class="error-title">Not Found</h2>
+            <p id="error-message" class="error-message"></p>
         </div>
 
         <div id="view-content" class="hidden">
@@ -64,7 +61,7 @@
     </main>
 
     <div id="toast-container"></div>
-    <script src="/static/app.js?v=logoB"></script>
-    <script src="/static/sw-register.js?v=logoB"></script>
+    <script src="/static/app.js?v=burn6"></script>
+    <script src="/static/sw-register.js?v=burn6"></script>
 </body>
 </html>
