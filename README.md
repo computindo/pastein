@@ -1,6 +1,6 @@
 <div align="center">
 
-  <img src="https://github.com/computindo/pastein/blob/main/static/icons/icon-512.png" width="160" height="160" alt="Pastein Logo" style="border-radius: 22%">
+  <img src="static/icons/icon-512.png" width="160" height="160" alt="Pastein Logo" style="border-radius: 22%">
 
   <h1>Pastein</h1>
 
@@ -30,8 +30,8 @@
   </p>
 
   <div align="center">
-    <img src="https://img.shields.io/github/v/release/computindo/pastein?style=for-the-badge&color=6366f1&labelColor=1e1e2e&logo=github" alt="Latest Version" />
-    <img src="https://img.shields.io/github/downloads/computindo/pastein/total?style=for-the-badge&color=6366f1&labelColor=1e1e2e&logo=github" alt="Downloads" />
+    <img src="https://img.shields.io/github/v/tag/computindo/pastein?style=for-the-badge&label=Latest%20Version&color=6366f1&labelColor=1e1e2e&logo=github" alt="Latest Version" />
+    <a href="https://github.com/computindo/pastein/pkgs/container/pastein"><img src="https://img.shields.io/badge/Docker%20Image-GHCR-2496ED?style=for-the-badge&logo=docker&logoColor=white&labelColor=1e1e2e" alt="Docker Image" /></a>
     <img src="https://img.shields.io/github/stars/computindo/pastein?style=for-the-badge&color=6366f1&labelColor=1e1e2e&logo=github" alt="Stars" />
     <img src="https://img.shields.io/github/license/computindo/pastein?style=for-the-badge&color=6366f1&labelColor=1e1e2e" alt="License" />
   </div>
@@ -66,11 +66,11 @@
 
 <div align="center" id="screenshots">
 
-<img src="https://github.com/computindo/pastein/blob/main/docs/screenshots/home.png" alt="Composer" width="30%" />
-<img src="https://github.com/computindo/pastein/blob/main/docs/screenshots/burn.png" alt="Burn after read" width="30%" />
-<img src="https://github.com/computindo/pastein/blob/main/docs/screenshots/view.png" alt="Viewing a paste" width="30%" />
-<img src="https://github.com/computindo/pastein/blob/main/docs/screenshots/recent.png" alt="Recent pastes" width="30%" />
-<img src="https://github.com/computindo/pastein/blob/main/docs/screenshots/mobile.png" alt="Mobile composer" width="30%" />
+<img src="docs/screenshots/home.png" alt="Composer" width="30%" />
+<img src="docs/screenshots/burn.png" alt="Burn after read" width="30%" />
+<img src="docs/screenshots/view.png" alt="Viewing a paste" width="30%" />
+<img src="docs/screenshots/recent.png" alt="Recent pastes" width="30%" />
+<img src="docs/screenshots/mobile.png" alt="Mobile composer" width="30%" />
 
 </div>
 
@@ -305,6 +305,9 @@ See the [`LICENSE`](LICENSE) file for the complete terms.
 ---
 
 <div align="center">
-  <img src="https://github.com/computindo/pastein/blob/main/static/icons/pastein-white.svg" alt="Pastein Banner" width="180">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="static/icons/pastein-white.svg">
+    <img src="static/icons/pastein-black.svg" alt="Pastein Banner" width="180">
+  </picture>
   <p><b>If Pastein made sharing snippets effortless, please consider giving us a ⭐</b></p>
 </div>
