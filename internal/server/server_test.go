@@ -192,3 +192,64 @@ func TestRecentAPISkipsBurned(t *testing.T) {
 		t.Fatalf("recent harus cuma 1 item non-burned, got %+v", items)
 	}
 }
+
+// ---- server-render (ticket 04) ----
+
+func TestServeViewPageBurn(t *testing.T) {
+	_, _, mux := newTestHandler(t)
+	w := postJSON(t, mux, `{"content":"halaman rahasia","language":"plaintext","expires_in":3600,"burn":true}`)
+	resp := decodeSnippetResp(t, w.Body.Bytes())
+
+	// baca-1 via halaman: 200 + konten ter-render + marker burn sudah ditulis
+	w1 := httptest.NewRecorder()
+	mux.ServeHTTP(w1, httptest.NewRequest("GET", "/"+resp.Slug, nil))
+	if w1.Code != 200 {
+		t.Fatalf("view baca-1: status=%d", w1.Code)
+	}
+	if !strings.Contains(w1.Body.String(), "halaman rahasia") {
+		t.Fatal("konten tidak ter-render di halaman view")
+	}
+
+	// baca-2 via halaman: 410 error page burned
+	w2 := httptest.NewRecorder()
+	mux.ServeHTTP(w2, httptest.NewRequest("GET", "/"+resp.Slug, nil))
+	if w2.Code != http.StatusGone {
+		t.Fatalf("view baca-2: want 410, got %d", w2.Code)
+	}
+	if !strings.Contains(w2.Body.String(), "410") {
+		t.Fatal("error page tidak menampilkan kode 410")
+	}
+
+	// API baca berikutnya juga 410 (first delivery terjadi di halaman)
+	w3 := httptest.NewRecorder()
+	mux.ServeHTTP(w3, httptest.NewRequest("GET", "/api/snippets/"+resp.Slug, nil))
+	if w3.Code != http.StatusGone {
+		t.Fatalf("api baca-2: want 410, got %d", w3.Code)
+	}
+}
+
+func TestRecentPageRender(t *testing.T) {
+	_, _, mux := newTestHandler(t)
+	postJSON(t, mux, `{"content":"tampak","language":"go","expires_in":3600}`)
+
+	wr := httptest.NewRecorder()
+	mux.ServeHTTP(wr, httptest.NewRequest("GET", "/recent", nil))
+	if wr.Code != 200 {
+		t.Fatalf("recent page: status=%d", wr.Code)
+	}
+	if !strings.Contains(wr.Body.String(), "Recent") {
+		t.Fatal("halaman recent tidak ter-render")
+	}
+}
+
+func TestErrorPage404(t *testing.T) {
+	_, _, mux := newTestHandler(t)
+	w := httptest.NewRecorder()
+	mux.ServeHTTP(w, httptest.NewRequest("GET", "/nonexist00", nil))
+	if w.Code != http.StatusNotFound {
+		t.Fatalf("want 404, got %d", w.Code)
+	}
+	if !strings.Contains(w.Body.String(), "404") {
+		t.Fatal("error page tidak menampilkan kode 404")
+	}
+}

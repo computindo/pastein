@@ -50,12 +50,6 @@ func (h *Handler) ServeManifest(w http.ResponseWriter, r *http.Request) {
 	http.ServeFile(w, r, h.staticDir+"/manifest.webmanifest")
 }
 
-// ServeView mengirim halaman view statis; data snippet diambil client
-// dari /api/snippets/{slug}.
-func (h *Handler) ServeView(w http.ResponseWriter, r *http.Request) {
-	http.ServeFile(w, r, h.staticDir+"/view.html")
-}
-
 // ServeFile mengirim isi file upload milik sebuah slug.
 //
 // Burn (file): marker Burned ditulis SEBELUM serve — pembaca pertama
@@ -90,11 +84,6 @@ func (h *Handler) ServeFile(w http.ResponseWriter, r *http.Request) {
 	}
 
 	http.ServeFile(w, r, item.FilePath)
-}
-
-// GetRecentPage mengirim halaman daftar snippet terbaru.
-func (h *Handler) GetRecentPage(w http.ResponseWriter, r *http.Request) {
-	http.ServeFile(w, r, h.staticDir+"/recent.html")
 }
 
 // GetRecentAPI mengembalikan daftar item belum-expired (burned diskip)

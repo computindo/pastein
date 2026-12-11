@@ -2,6 +2,7 @@ package server
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/url"
 	"time"
@@ -74,4 +75,110 @@ func (h *Handler) GetSnippet(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.Write(data)
+}
+
+// ServeView merender halaman detail snippet secara server-side.
+//
+// Burn (text): view page adalah jalur delivery pertama — marker Burned
+// ditulis SEBELUM konten dirender (first delivery wins), baca berikutnya
+// via halaman maupun API sama-sama dapat 410. Untuk file, burn tetap
+// terjadi saat download (ServeFile), bukan saat halaman dibuka.
+func (h *Handler) ServeView(w http.ResponseWriter, r *http.Request) {
+	slug := r.PathValue("slug")
+
+	item, err := h.store.Get(slug)
+	if err != nil {
+		renderError(w, http.StatusNotFound, "Snippet tidak ditemukan atau sudah dihapus.")
+		return
+	}
+
+	if !item.Permanent && item.ExpiresAt != "" {
+		if expires, e := time.Parse(time.RFC3339, item.ExpiresAt); e == nil && time.Now().After(expires) {
+			renderError(w, http.StatusGone, "Snippet sudah expired dan dihapus dari server.")
+			return
+		}
+	}
+
+	if item.Burn && item.Burned {
+		renderError(w, http.StatusGone, "Snippet diburn setelah dibaca sekali — isinya tidak lagi tersedia.")
+		return
+	}
+
+	if item.Burn && item.Type == "text" {
+		item.Burned = true
+		if err := h.store.Save(item); err != nil {
+			logx.Error("Burn", "failed to mark page "+slug+": "+err.Error())
+		} else {
+			logx.Info("Burn", "page "+slug+" burned on first view")
+		}
+	}
+
+	d := viewData{
+		Slug:      item.Slug,
+		Title:     item.Slug,
+		IsFile:    item.Type == "file",
+		Content:   item.Content,
+		Language:  item.Language,
+		Filename:  item.Filename,
+		Mime:      item.MimeType,
+		Size:      item.FileSize,
+		CreatedAt: item.CreatedAt,
+		Burn:      item.Burn,
+	}
+	if item.Type == "file" {
+		d.Title = item.Filename
+		d.FileURL = "/files/" + item.Slug + "/" + url.PathEscape(item.Filename)
+	}
+	if !item.Permanent && item.ExpiresAt != "" {
+		if expires, e := time.Parse(time.RFC3339, item.ExpiresAt); e == nil {
+			d.ExpiresAtUnix = expires.Unix()
+		}
+	}
+
+	renderView(w, d)
+}
+
+// GetRecentPage merender halaman daftar item aktif (burned & expired
+// sudah difilter oleh ListRecent).
+func (h *Handler) GetRecentPage(w http.ResponseWriter, r *http.Request) {
+	items, err := h.store.ListRecent()
+	if err != nil {
+		logx.Error("recent", "failed to list recent: "+err.Error())
+		renderError(w, http.StatusInternalServerError, "Gagal membaca daftar item.")
+		return
+	}
+
+	rows := make([]*recentRow, 0, len(items))
+	for _, it := range items {
+		size := "—"
+		if it.Type == "file" && it.FileSize > 0 {
+			size = humanSize(it.FileSize)
+		} else if it.Type == "text" {
+			size = humanSize(int64(len(it.Content)))
+		}
+		rows = append(rows, &recentRow{
+			Slug:     it.Slug,
+			Type:     it.Type,
+			Language: it.Language,
+			Filename: it.Filename,
+			Created:  it.CreatedAt,
+			Size:     size,
+		})
+	}
+
+	renderRecent(w, recentData{Items: rows})
+}
+
+// humanSize memformat byte menjadi satuan pendek (B/KB/MB/GB).
+func humanSize(n int64) string {
+	const unit = 1024
+	if n < unit {
+		return fmt.Sprintf("%d B", n)
+	}
+	div, exp := int64(unit), 0
+	for m := n / unit; m >= unit; m /= unit {
+		div *= unit
+		exp++
+	}
+	return fmt.Sprintf("%.1f %cB", float64(n)/float64(div), "KMGTPE"[exp])
 }
