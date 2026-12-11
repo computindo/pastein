@@ -1,4 +1,4 @@
-package handler
+package server
 
 import (
 	"encoding/json"
@@ -6,9 +6,15 @@ import (
 	"net/url"
 	"time"
 
-	"pastein/logger"
+	"pastein/internal/logx"
 )
 
+// GetSnippet mengirim metadata (dan isi, bila text) sebuah snippet.
+//
+// Burn (text): marker SEBELUM serve — menutup race double-read (tercepat
+// menang). Metadata di-keep sampai TTL habis supaya baca kedua dapat 410
+// "burned" (bukan 404 generik); isi sudah tidak bisa di-serve lagi.
+// Cleanup expiry yang purge total saat TTL habis.
 func (h *Handler) GetSnippet(w http.ResponseWriter, r *http.Request) {
 	slug := r.PathValue("slug")
 
@@ -26,9 +32,6 @@ func (h *Handler) GetSnippet(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	// Burn (text): marker SEBELUM serve — menutup race double-read (tercepat menang).
-	// Metadata di-keep sampai TTL habis supaya baca kedua dapat 410 "burned" (bukan 404 generik);
-	// isi sudah tidak bisa di-serve lagi. Cleanup expiry yang purge total saat TTL habis.
 	if item.Burn && item.Burned {
 		http.Error(w, `{"error":"burned"}`, http.StatusGone)
 		return
@@ -36,7 +39,7 @@ func (h *Handler) GetSnippet(w http.ResponseWriter, r *http.Request) {
 	if item.Burn {
 		item.Burned = true
 		if err := h.store.Save(item); err != nil {
-			logger.Error("Burn", "failed to mark "+slug+": "+err.Error())
+			logx.Error("Burn", "failed to mark "+slug+": "+err.Error())
 		}
 	}
 

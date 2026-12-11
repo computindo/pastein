@@ -1,4 +1,4 @@
-package handler
+package server
 
 import (
 	"bytes"
@@ -10,24 +10,17 @@ import (
 	"testing"
 	"time"
 
-	"github.com/go-chi/chi/v5"
-	"pastein/storage"
+	"pastein/internal/store"
 )
 
 // Kontrak v0.1.0 — burn after read (FIRST DELIVERY WINS) + TTL force 3600s.
 // Dibeakukan SEBELUM restructure (ticket 02).
 
-func newTestHandler(t *testing.T) (*Handler, *storage.Storage, http.Handler) {
+func newTestHandler(t *testing.T) (*Handler, *store.Storage, http.Handler) {
 	t.Helper()
-	store := storage.New(t.TempDir())
-	h := New(store, "https://p1.example", 52428800, 86400)
-	r := chi.NewRouter()
-	r.Post("/api/snippets", h.CreateSnippet)
-	r.Post("/api/files", h.UploadFile)
-	r.Get("/api/snippets/{slug}", h.GetSnippet)
-	r.Get("/files/{slug}/{filename}", h.ServeFile)
-	r.Get("/api/recent", h.GetRecentAPI)
-	return h, store, r
+	st := store.New(t.TempDir())
+	h := New(st, "https://p1.example", 52428800, 86400)
+	return h, st, h.Router()
 }
 
 func postJSON(t *testing.T, mux http.Handler, body string) *httptest.ResponseRecorder {
@@ -46,6 +39,18 @@ func decodeSnippetResp(t *testing.T, body []byte) SnippetResponse {
 		t.Fatalf("decode response: %v (body=%s)", err, body)
 	}
 	return resp
+}
+
+func TestHealthz(t *testing.T) {
+	_, _, mux := newTestHandler(t)
+	w := httptest.NewRecorder()
+	mux.ServeHTTP(w, httptest.NewRequest("GET", "/healthz", nil))
+	if w.Code != 200 {
+		t.Fatalf("healthz: want 200, got %d", w.Code)
+	}
+	if strings.TrimSpace(w.Body.String()) != `{"status":"ok"}` {
+		t.Fatalf("healthz body salah: %s", w.Body.String())
+	}
 }
 
 func TestCreateSnippetBurnForcesTTL3600(t *testing.T) {
@@ -97,7 +102,7 @@ func TestBurnTextFirstDeliveryWins(t *testing.T) {
 }
 
 func TestBurnFileFirstDeliveryWins(t *testing.T) {
-	_, store, mux := newTestHandler(t)
+	_, st, mux := newTestHandler(t)
 
 	var buf bytes.Buffer
 	mw := multipart.NewWriter(&buf)
@@ -127,7 +132,7 @@ func TestBurnFileFirstDeliveryWins(t *testing.T) {
 	}
 
 	// marker Burned sudah ditulis; metadata di-keep
-	if _, err := store.Get(resp.Slug); err != nil {
+	if _, err := st.Get(resp.Slug); err != nil {
 		t.Fatalf("metadata file harus di-keep setelah burn: %v", err)
 	}
 
@@ -174,7 +179,7 @@ func TestRecentAPISkipsBurned(t *testing.T) {
 	if wr.Code != 200 {
 		t.Fatalf("recent: status=%d", wr.Code)
 	}
-	var items []storage.Item
+	var items []store.Item
 	if err := json.Unmarshal(wr.Body.Bytes(), &items); err != nil {
 		t.Fatalf("decode recent: %v (body=%s)", err, wr.Body.String())
 	}
