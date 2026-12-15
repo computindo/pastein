@@ -1,6 +1,6 @@
 data/
 *.db
 .env
-pastein
-paste-in
+/pastein
+/paste-in
 *.bak

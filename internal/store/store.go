@@ -1,4 +1,7 @@
-package storage
+// Package store menyimpan semua item pastein (snippet text dan file
+// upload) sebagai JSON per-slug di DATA_DIR, plus metadata upload di
+// folder uploads/. Tidak ada database eksternal: satu file JSON = satu item.
+package store
 
 import (
 	"encoding/json"
@@ -8,28 +11,34 @@ import (
 	"time"
 )
 
+// Item adalah unit data pastein — snippet text atau file upload.
+// Kolom Burn/Burned mengimplementasikan burn-after-read: marker Burned
+// ditulis handler SEBELUM isi di-serve (first delivery wins), metadata
+// tetap di-keep sampai TTL habis agar baca kedua dapat pesan spesifik.
 type Item struct {
 	Slug      string `json:"slug"`
-	Type      string `json:"type"`
+	Type      string `json:"type"` // "text" atau "file"
 	Content   string `json:"content"`
 	Language  string `json:"language"`
 	Filename  string `json:"filename"`
 	FilePath  string `json:"file_path"`
 	FileSize  int64  `json:"file_size"`
 	MimeType  string `json:"mime_type"`
-	Permanent bool   `json:"permanent"`
+	Permanent bool   `json:"permanent"` // true = tanpa expiry
 	Burn      bool   `json:"burn"`
 	Burned    bool   `json:"burned"`
-	CreatedAt string `json:"created_at"`
-	ExpiresAt string `json:"expires_at"`
+	CreatedAt string `json:"created_at"` // RFC3339
+	ExpiresAt string `json:"expires_at"` // RFC3339, kosong bila permanent
 }
 
+// Storage menyediakan akses file-based store di sebuah dataDir.
 type Storage struct {
 	dataDir    string
 	itemsDir   string
 	uploadsDir string
 }
 
+// New membuka store di dataDir dan memastikan folder items/ & uploads/ ada.
 func New(dataDir string) *Storage {
 	s := &Storage{
 		dataDir:    dataDir,
@@ -41,6 +50,7 @@ func New(dataDir string) *Storage {
 	return s
 }
 
+// Save menulis metadata item ke file JSON per-slug.
 func (s *Storage) Save(item *Item) error {
 	path := filepath.Join(s.itemsDir, item.Slug+".json")
 	data, err := json.Marshal(item)
@@ -50,6 +60,7 @@ func (s *Storage) Save(item *Item) error {
 	return os.WriteFile(path, data, 0644)
 }
 
+// Get membaca metadata item per-slug; error bila slug tidak ada.
 func (s *Storage) Get(slug string) (*Item, error) {
 	path := filepath.Join(s.itemsDir, slug+".json")
 	data, err := os.ReadFile(path)
@@ -63,12 +74,14 @@ func (s *Storage) Get(slug string) (*Item, error) {
 	return &item, nil
 }
 
+// Exists memeriksa apakah slug sudah terpakai.
 func (s *Storage) Exists(slug string) bool {
 	path := filepath.Join(s.itemsDir, slug+".json")
 	_, err := os.Stat(path)
 	return err == nil
 }
 
+// Delete menghapus metadata slug beserta file upload-nya (bila ada).
 func (s *Storage) Delete(slug string) error {
 	item, err := s.Get(slug)
 	if err != nil {
@@ -81,6 +94,8 @@ func (s *Storage) Delete(slug string) error {
 	return os.Remove(path)
 }
 
+// ListExpired mengembalikan semua item yang TTL-nya sudah lewat
+// (permanent tidak pernah masuk daftar).
 func (s *Storage) ListExpired() ([]*Item, error) {
 	files, err := os.ReadDir(s.itemsDir)
 	if err != nil {
@@ -107,15 +122,18 @@ func (s *Storage) ListExpired() ([]*Item, error) {
 	return items, nil
 }
 
+// UploadsDir mengembalikan folder tempat file upload disimpan.
 func (s *Storage) UploadsDir() string {
 	return s.uploadsDir
 }
 
+// DataDir mengembalikan direktori data store.
 func (s *Storage) DataDir() string {
 	return s.dataDir
 }
 
 // ListRecent mengembalikan semua item yang belum expired, terbaru dulu.
+// Item yang sudah burned di-skip (tidak tampil di recent).
 func (s *Storage) ListRecent() ([]*Item, error) {
 	entries, err := os.ReadDir(s.itemsDir)
 	if err != nil {

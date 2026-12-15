@@ -3,7 +3,7 @@ WORKDIR /app
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
-RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o pastein .
+RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o pastein ./cmd/pastein
 
 FROM alpine:latest
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup
