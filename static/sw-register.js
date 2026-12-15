@@ -1,7 +1,7 @@
 /* PASTEIN service worker registration */
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js').then((reg) => {
+        navigator.serviceWorker.register('/sw.js?v=fix2').then((reg) => {
             reg.addEventListener('updatefound', () => {
                 const incoming = reg.installing;
                 if (!incoming) return;

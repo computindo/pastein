@@ -34,6 +34,7 @@ func generateSlug() string {
 
 // ServeIndex mengirim halaman utama (form paste/upload).
 func (h *Handler) ServeIndex(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-cache")
 	http.ServeFile(w, r, h.staticDir+"/index.html")
 }
 
@@ -41,6 +42,7 @@ func (h *Handler) ServeIndex(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) ServeSW(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
 	w.Header().Set("Service-Worker-Allowed", "/")
+	w.Header().Set("Cache-Control", "no-cache")
 	http.ServeFile(w, r, h.staticDir+"/sw.js")
 }
 

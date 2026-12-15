@@ -103,7 +103,7 @@ c.textContent='Tersalin!';setTimeout(function(){c.textContent='Copy Isi';},1500)
 });}
 })();
 </script>
-<script src="/static/sw-register.js?v=fix1"></script>
+<script src="/static/sw-register.js?v=fix2"></script>
 </body></html>`
 
 const tmplRecent = `<!doctype html>
@@ -186,7 +186,7 @@ document.querySelectorAll('.card-delete').forEach(function(btn){
 });
 })();
 </script>
-<script src="/static/sw-register.js?v=fix1"></script>
+<script src="/static/sw-register.js?v=fix2"></script>
 </body></html>`
 
 const tmplError = `<!doctype html>
@@ -213,12 +213,14 @@ var (
 // renderView mengirim halaman detail snippet (server-rendered).
 func renderView(w http.ResponseWriter, d viewData) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
 	tplView.Execute(w, d)
 }
 
 // renderRecent mengirim halaman daftar item terbaru.
 func renderRecent(w http.ResponseWriter, d recentData) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
 	tplRecent.Execute(w, d)
 }
 
@@ -226,6 +228,7 @@ func renderRecent(w http.ResponseWriter, d recentData) {
 // angka besar abu-abu) dengan status code HTTP yang benar.
 func renderError(w http.ResponseWriter, code int, message string) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
 	w.WriteHeader(code)
 	tplError.Execute(w, errorData{Code: strconv.Itoa(code), Message: message})
 }
