@@ -1,13 +1,13 @@
 /* PASTEIN service worker — appshell offline.
    Strategi: /static/* & icons = stale-while-revalidate; halaman = network-first
    fallback cache; /api/* passthrough (paste selalu segar). */
-const CACHE_VERSION = 'pastein-v3';
+const CACHE_VERSION = 'pastein-v4';
 const ASSETS = [
     '/?fix1',
     '/recent',
     '/static/style.css?v=fix1',
     '/static/app.js?v=fix1',
-    '/static/sw-register.js?v=fix1',
+    '/static/sw-register.js?v=fix2',
     '/manifest.webmanifest?v=fix1',
     '/static/icons/icon-192.png?v=fix1',
     '/static/icons/icon-512.png?v=fix1'
@@ -42,13 +42,12 @@ self.addEventListener('fetch', (event) => {
     const isStatic = url.pathname.startsWith('/static/') || url.pathname.startsWith('/icons/') || url.pathname === '/manifest.webmanifest?v=fix1';
 
     if (!isStatic) {
-        // Halaman: network-first, fallback ke cache saat offline
+        // Halaman dinamis (server-render): selalu dari jaringan, JANGAN lewat
+        // HTTP cache browser dan jangan di-cache SW — HTML lama pernah
+        // membuat tombol back menunjuk URL basi.
         event.respondWith((async () => {
             try {
-                const fresh = await fetch(req);
-                const cache = await caches.open(CACHE_VERSION);
-                cache.put(req, fresh.clone());
-                return fresh;
+                return await fetch(req, { cache: 'no-store' });
             } catch {
                 const cache = await caches.open(CACHE_VERSION);
                 return (await cache.match(req, { ignoreSearch: true }))
