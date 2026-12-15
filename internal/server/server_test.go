@@ -274,8 +274,8 @@ func TestServeViewBackURL(t *testing.T) {
 
 	w2 := httptest.NewRecorder()
 	mux.ServeHTTP(w2, httptest.NewRequest("GET", "/"+resp.Slug, nil))
-	if !strings.Contains(w2.Body.String(), `href="/"`) {
-		t.Fatal("back button fallback harus '/' tanpa referer recent")
+	if !strings.Contains(w2.Body.String(), `href="/recent"`) {
+		t.Fatal("back button harus tetap /recent walau tanpa referer (link dibuka langsung)")
 	}
 }
 
