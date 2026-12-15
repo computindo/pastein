@@ -3,9 +3,11 @@ package server
 import (
 	"bytes"
 	"encoding/json"
+	"io"
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -240,6 +242,9 @@ func TestRecentPageRender(t *testing.T) {
 	if !strings.Contains(wr.Body.String(), "Recent") {
 		t.Fatal("halaman recent tidak ter-render")
 	}
+	if !strings.Contains(wr.Body.String(), "history-item") {
+		t.Fatal("recent page harus render card .history-item")
+	}
 }
 
 func TestErrorPage404(t *testing.T) {
@@ -251,5 +256,73 @@ func TestErrorPage404(t *testing.T) {
 	}
 	if !strings.Contains(w.Body.String(), "404") {
 		t.Fatal("error page tidak menampilkan kode 404")
+	}
+}
+
+func TestServeViewBackURL(t *testing.T) {
+	_, _, mux := newTestHandler(t)
+	w := postJSON(t, mux, `{"content":"isi","language":"plaintext","expires_in":3600}`)
+	resp := decodeSnippetResp(t, w.Body.Bytes())
+
+	req := httptest.NewRequest("GET", "/"+resp.Slug, nil)
+	req.Header.Set("Referer", "https://p1.naufalisme.my.id/recent")
+	w1 := httptest.NewRecorder()
+	mux.ServeHTTP(w1, req)
+	if !strings.Contains(w1.Body.String(), `href="/recent"`) {
+		t.Fatal("back button harus menunjuk /recent saat datang dari recent")
+	}
+
+	w2 := httptest.NewRecorder()
+	mux.ServeHTTP(w2, httptest.NewRequest("GET", "/"+resp.Slug, nil))
+	if !strings.Contains(w2.Body.String(), `href="/"`) {
+		t.Fatal("back button fallback harus '/' tanpa referer recent")
+	}
+}
+
+func TestDeleteSnippet(t *testing.T) {
+	_, st, mux := newTestHandler(t)
+	w := postJSON(t, mux, `{"content":"hapus aku","language":"plaintext","expires_in":0}`)
+	resp := decodeSnippetResp(t, w.Body.Bytes())
+
+	w1 := httptest.NewRecorder()
+	mux.ServeHTTP(w1, httptest.NewRequest("DELETE", "/api/snippets/"+resp.Slug, nil))
+	if w1.Code != http.StatusNoContent {
+		t.Fatalf("delete: want 204, got %d body=%s", w1.Code, w1.Body.String())
+	}
+	if _, err := st.Get(resp.Slug); err == nil {
+		t.Fatal("item masih ada di store setelah DELETE")
+	}
+
+	w2 := httptest.NewRecorder()
+	mux.ServeHTTP(w2, httptest.NewRequest("GET", "/api/snippets/"+resp.Slug, nil))
+	if w2.Code != http.StatusNotFound {
+		t.Fatalf("get setelah delete: want 404, got %d", w2.Code)
+	}
+
+	w3 := httptest.NewRecorder()
+	mux.ServeHTTP(w3, httptest.NewRequest("DELETE", "/api/snippets/"+resp.Slug, nil))
+	if w3.Code != http.StatusNotFound {
+		t.Fatalf("delete kedua: want 404, got %d", w3.Code)
+	}
+}
+
+func TestGetSnippetBurnLogs(t *testing.T) {
+	_, _, mux := newTestHandler(t)
+	w := postJSON(t, mux, `{"content":"rahasia","language":"plaintext","expires_in":3600,"burn":true}`)
+	resp := decodeSnippetResp(t, w.Body.Bytes())
+
+	old := os.Stdout
+	r, pw, _ := os.Pipe()
+	os.Stdout = pw
+	mux.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest("GET", "/api/snippets/"+resp.Slug, nil))
+	pw.Close()
+	os.Stdout = old
+	out, _ := io.ReadAll(r)
+
+	if !strings.Contains(string(out), "burned on first serve") {
+		t.Fatalf("log Burn tidak muncul di stdout: %q", string(out))
+	}
+	if !strings.Contains(string(out), resp.Slug) {
+		t.Fatalf("log Burn tidak memuat slug %s: %q", resp.Slug, string(out))
 	}
 }

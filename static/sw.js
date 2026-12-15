@@ -1,16 +1,16 @@
 /* PASTEIN service worker — appshell offline.
    Strategi: /static/* & icons = stale-while-revalidate; halaman = network-first
    fallback cache; /api/* passthrough (paste selalu segar). */
-const CACHE_VERSION = 'pastein-v2';
+const CACHE_VERSION = 'pastein-v3';
 const ASSETS = [
-    '/?burn6',
+    '/?fix1',
     '/recent',
-    '/static/style.css?v=burn6',
-    '/static/app.js?v=burn6',
-    '/static/sw-register.js?v=burn6',
-    '/manifest.webmanifest?v=burn6',
-    '/static/icons/icon-192.png?v=burn6',
-    '/static/icons/icon-512.png?v=burn6'
+    '/static/style.css?v=fix1',
+    '/static/app.js?v=fix1',
+    '/static/sw-register.js?v=fix1',
+    '/manifest.webmanifest?v=fix1',
+    '/static/icons/icon-192.png?v=fix1',
+    '/static/icons/icon-512.png?v=fix1'
 ];
 
 self.addEventListener('install', (event) => {
@@ -39,7 +39,7 @@ self.addEventListener('fetch', (event) => {
     if (url.origin !== self.location.origin) return;      // CDN (fonts, hljs, marked) passthrough
     if (url.pathname.startsWith('/api/')) return;         // data paste selalu segar
 
-    const isStatic = url.pathname.startsWith('/static/') || url.pathname.startsWith('/icons/') || url.pathname === '/manifest.webmanifest?v=burn6';
+    const isStatic = url.pathname.startsWith('/static/') || url.pathname.startsWith('/icons/') || url.pathname === '/manifest.webmanifest?v=fix1';
 
     if (!isStatic) {
         // Halaman: network-first, fallback ke cache saat offline
@@ -52,7 +52,7 @@ self.addEventListener('fetch', (event) => {
             } catch {
                 const cache = await caches.open(CACHE_VERSION);
                 return (await cache.match(req, { ignoreSearch: true }))
-                    || (await cache.match('/?burn6'))
+                    || (await cache.match('/?fix1'))
                     || new Response('offline', { status: 503 });
             }
         })());

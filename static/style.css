@@ -163,10 +163,10 @@ body { position: relative; }
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
     border-radius: 16px;
     background: var(--surface);
-    padding: 6px;
+    padding: 4px;
     box-shadow: var(--shadow-card);
 }
 
@@ -429,12 +429,12 @@ body { position: relative; }
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 6px;
     overflow: hidden;
     border-radius: 16px;
     border: 0.5px solid var(--border);
     background: var(--input);
-    padding: 12px;
+    padding: 8px;
     transition: border-color var(--dur) ease;
 }
 
@@ -446,16 +446,18 @@ body { position: relative; }
 
 .composer-input {
     width: 100%;
-    min-height: 60px;
-    max-height: 300px;
-    padding: 4px 4px 0;
+    height: 44px;
+    min-height: 44px;
+    max-height: 44px;
+    padding: 2px 4px 0;
     background: transparent;
     border: none;
     outline: none;
     resize: none;
+    overflow-y: auto;
     font-family: var(--font-mono);
     font-size: 14px;
-    line-height: 1.55;
+    line-height: 1.4;
     color: var(--foreground);
 }
 
@@ -645,19 +647,7 @@ body { position: relative; }
 
 .pill-btn-compact { height: 28px; padding: 0 10px; font-size: 12px; }
 
-/* ---------- riwayat (index) ---------- */
-
-.history-section { margin-top: 32px; }
-
-.history-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 8px;
-    padding: 0 4px;
-}
-
-.history-head h2 { margin: 0; font-size: 14px; font-weight: 600; }
+/* ---------- riwayat / kartu recent ---------- */
 
 .history-list { display: flex; flex-direction: column; }
 
@@ -667,10 +657,13 @@ body { position: relative; }
     gap: 10px;
     padding: 10px 12px;
     border-radius: 12px;
+    cursor: pointer;
     transition: background var(--dur) ease;
 }
 
 .history-item:hover { background: var(--hover); }
+
+.history-item:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.4); }
 
 .history-type {
     padding: 2px 6px;
@@ -684,28 +677,15 @@ body { position: relative; }
     flex-shrink: 0;
 }
 
-.history-link {
-    flex: 1;
-    min-width: 0;
-    font-family: var(--font-mono);
-    font-size: 13px;
-    color: var(--foreground);
-    text-decoration: none;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
+/* tombol hapus di kartu recent */
+.card-delete { background: transparent; color: var(--foreground-subtle); }
 
-.history-link:hover { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
+.card-delete::before { display: none; }
 
-.history-meta {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    font-size: 12px;
-    color: var(--foreground-subtle);
-    flex-shrink: 0;
-}
+.card-delete:hover { color: var(--destructive); transform: none; }
+
+.card-delete svg { width: 14px; height: 14px; }
+
 
 .icon-btn {
     display: inline-flex;
@@ -1024,8 +1004,6 @@ body { position: relative; }
     .result-strip { flex-wrap: wrap; }
 
     .composer-toolbar { flex-wrap: wrap; }
-
-    .history-meta { display: none; }
 }
 
 @supports (padding: env(safe-area-inset-top)) {

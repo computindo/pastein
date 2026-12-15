@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"strings"
 	"time"
 
 	"pastein/internal/logx"
@@ -41,6 +42,8 @@ func (h *Handler) GetSnippet(w http.ResponseWriter, r *http.Request) {
 		item.Burned = true
 		if err := h.store.Save(item); err != nil {
 			logx.Error("Burn", "failed to mark "+slug+": "+err.Error())
+		} else {
+			logx.Info("Burn", "text "+slug+" burned on first serve")
 		}
 	}
 
@@ -113,6 +116,11 @@ func (h *Handler) ServeView(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	backURL := "/"
+	if strings.Contains(r.Referer(), "/recent") {
+		backURL = "/recent"
+	}
+
 	d := viewData{
 		Slug:      item.Slug,
 		Title:     item.Slug,
@@ -124,6 +132,7 @@ func (h *Handler) ServeView(w http.ResponseWriter, r *http.Request) {
 		Size:      item.FileSize,
 		CreatedAt: item.CreatedAt,
 		Burn:      item.Burn,
+		BackURL:   backURL,
 	}
 	if item.Type == "file" {
 		d.Title = item.Filename
@@ -150,23 +159,55 @@ func (h *Handler) GetRecentPage(w http.ResponseWriter, r *http.Request) {
 
 	rows := make([]*recentRow, 0, len(items))
 	for _, it := range items {
-		size := "—"
-		if it.Type == "file" && it.FileSize > 0 {
-			size = humanSize(it.FileSize)
-		} else if it.Type == "text" {
-			size = humanSize(int64(len(it.Content)))
+		title := "(kosong)"
+		if it.Type == "file" {
+			title = it.Filename + " (" + humanSize(it.FileSize) + ")"
+		} else if it.Content != "" {
+			title = titleFromContent(it.Content)
 		}
 		rows = append(rows, &recentRow{
-			Slug:     it.Slug,
-			Type:     it.Type,
-			Language: it.Language,
-			Filename: it.Filename,
-			Created:  it.CreatedAt,
-			Size:     size,
+			Slug:      it.Slug,
+			Type:      it.Type,
+			Title:     title,
+			CreatedAt: it.CreatedAt,
+			ExpiresAt: it.ExpiresAt,
+			Permanent: it.Permanent,
 		})
 	}
 
 	renderRecent(w, recentData{Items: rows})
+}
+
+// DeleteSnippet menghapus item (metadata + file upload) via API.
+// Satu-satunya jalur hapus untuk item Permanen (cleanup worker hanya
+// membuang item expired non-permanent).
+func (h *Handler) DeleteSnippet(w http.ResponseWriter, r *http.Request) {
+	slug := r.PathValue("slug")
+
+	if _, err := h.store.Get(slug); err != nil {
+		http.Error(w, `{"error":"not found"}`, http.StatusNotFound)
+		return
+	}
+	if err := h.store.Delete(slug); err != nil {
+		logx.Error("Delete", "failed to delete "+slug+": "+err.Error())
+		http.Error(w, `{"error":"internal server error"}`, http.StatusInternalServerError)
+		return
+	}
+	logx.Info("Delete", "deleted "+slug)
+	w.WriteHeader(http.StatusNoContent)
+}
+
+// titleFromContent merapikan konten jadi judul satu baris (maks 50 rune).
+func titleFromContent(s string) string {
+	s = strings.Join(strings.Fields(s), " ")
+	if s == "" {
+		return "(kosong)"
+	}
+	r := []rune(s)
+	if len(r) > 50 {
+		return string(r[:50]) + "…"
+	}
+	return s
 }
 
 // humanSize memformat byte menjadi satuan pendek (B/KB/MB/GB).

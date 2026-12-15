@@ -1,6 +1,4 @@
 let selectedFiles = [];
-const HISTORY_KEY = 'paste-in-history';
-const MAX_HISTORY = 50;
 
 function toast(message, type = 'success') {
     const container = document.getElementById('toast-container');
@@ -29,7 +27,6 @@ function toast(message, type = 'success') {
 document.addEventListener('DOMContentLoaded', () => {
     if (document.getElementById('content-input')) {
         initIndexPage();
-        initHistory();
     }
     if (document.getElementById('view-content')) {
         initViewPage();
@@ -285,11 +282,7 @@ function initIndexPage() {
         updateSendState();
     }
 
-    content.addEventListener('input', () => {
-        content.style.height = 'auto';
-        content.style.height = Math.min(content.scrollHeight, 300) + 'px';
-        updateSendState();
-    });
+    content.addEventListener('input', updateSendState);
 
     // Enter = kirim di desktop (pointer presisi); Shift+Enter = newline; HP/tab tak berubah (pointer coarse)
     content.addEventListener('keydown', (e) => {
@@ -358,7 +351,6 @@ function initIndexPage() {
                     const realUrl = window.location.origin + '/' + slug;
                     showResult(realUrl, 'text', new Date().toISOString(), data.expires_at || '');
                     content.value = '';
-                    content.style.height = 'auto';
                     if (burnFlag) burnFlag.checked = false;
                     toast('✓ Link berhasil dibuat!', 'success');
                 } else {
@@ -378,15 +370,6 @@ function initIndexPage() {
         linkEl.href = url;
         linkEl.textContent = url;
         result.classList.remove('hidden');
-        
-        const slug = url.split('/').pop();
-        addToHistory({
-            slug: slug,
-            url: url,
-            type: type,
-            created_at: created_at,
-            expires_at: expires_at
-        });
     }
 
     document.getElementById('copy-btn').addEventListener('click', () => {
@@ -439,119 +422,3 @@ function initIndexPage() {
     }
 }
 
-// History functions
-function getHistory() {
-    try {
-        const data = localStorage.getItem(HISTORY_KEY);
-        return data ? JSON.parse(data) : [];
-    } catch (e) {
-        return [];
-    }
-}
-
-function saveHistory(history) {
-    localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(0, MAX_HISTORY)));
-}
-
-function addToHistory(item) {
-    const history = getHistory();
-    const existing = history.findIndex(h => h.slug === item.slug);
-    if (existing >= 0) {
-        history.splice(existing, 1);
-    }
-    history.unshift(item);
-    saveHistory(history);
-    renderHistory();
-}
-
-function removeFromHistory(slug) {
-    const history = getHistory().filter(h => h.slug !== slug);
-    saveHistory(history);
-    renderHistory();
-}
-
-function clearHistory() {
-    localStorage.removeItem(HISTORY_KEY);
-    renderHistory();
-}
-
-function timeAgo(dateStr) {
-    const date = new Date(dateStr);
-    const now = new Date();
-    const seconds = Math.floor((now - date) / 1000);
-    
-    if (seconds < 60) return 'Baru saja';
-    if (seconds < 3600) return Math.floor(seconds / 60) + ' menit lalu';
-    if (seconds < 86400) return Math.floor(seconds / 3600) + ' jam lalu';
-    if (seconds < 2592000) return Math.floor(seconds / 86400) + ' hari lalu';
-    return date.toLocaleDateString('id-ID');
-}
-
-function formatExpires(expiresAt) {
-    if (!expiresAt || expiresAt === '') return 'Permanen';
-    const date = new Date(expiresAt);
-    return 'Kedaluwarsa: ' + date.toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-}
-
-function renderHistory() {
-    const section = document.getElementById('history-section');
-    const list = document.getElementById('history-list');
-    
-    if (!section || !list) return;
-    
-    // Filter out expired items
-    const now = new Date();
-    const history = getHistory().filter(item => {
-        if (!item.expires_at || item.expires_at === '') return true;
-        return new Date(item.expires_at) > now;
-    });
-    
-    if (history.length === 0) {
-        section.classList.add('hidden');
-        const main = document.getElementById('main-content');
-        if (main) {
-            main.classList.remove('justify-start', 'pt-8');
-            main.classList.add('justify-center');
-        }
-        return;
-    }
-    
-    section.classList.remove('hidden');
-    const main = document.getElementById('main-content');
-    if (main) {
-        main.classList.remove('justify-center');
-        main.classList.add('justify-start', 'pt-8');
-    }
-    list.innerHTML = '';
-    
-    history.forEach(item => {
-        const div = document.createElement('div');
-        div.className = 'history-item';
-        div.innerHTML = `
-            <span class="history-type">${item.type === 'text' ? 'teks' : 'file'}</span>
-            <a class="history-link" href="${item.url}" target="_blank">/${item.slug}</a>
-            <div class="history-meta">
-                <span>${timeAgo(item.created_at)}</span>
-                <span>${formatExpires(item.expires_at)}</span>
-            </div>
-            <button class="icon-btn history-delete" data-slug="${item.slug}" title="Hapus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button>
-        `;
-        div.querySelector('.history-delete').addEventListener('click', () => {
-            removeFromHistory(item.slug);
-        });
-        list.appendChild(div);
-    });
-}
-
-function initHistory() {
-    renderHistory();
-    
-    const clearBtn = document.getElementById('clear-history-btn');
-    if (clearBtn) {
-        clearBtn.addEventListener('click', () => {
-            if (confirm('Hapus semua riwayat?')) {
-                clearHistory();
-            }
-        });
-    }
-}

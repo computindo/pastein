@@ -66,6 +66,7 @@ func (h *Handler) Router() chi.Router {
 	r.Get("/recent", h.GetRecentPage)
 	r.Get("/api/recent", h.GetRecentAPI)
 	r.Get("/api/snippets/{slug}", h.GetSnippet)
+	r.Delete("/api/snippets/{slug}", h.DeleteSnippet)
 	r.Get("/files/{slug}/{filename}", h.ServeFile)
 	r.Handle("/static/*", http.StripPrefix("/static/", http.FileServer(http.Dir(h.staticDir))))
 
