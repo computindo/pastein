@@ -306,18 +306,23 @@ func TestDeleteSnippet(t *testing.T) {
 	}
 }
 
-func TestRequestLogQuiet(t *testing.T) {
+func TestRequestLogFiltersNoise(t *testing.T) {
 	_, _, mux := newTestHandler(t)
 	old := os.Stdout
 	r, pw, _ := os.Pipe()
 	os.Stdout = pw
 	mux.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest("GET", "/healthz", nil))
+	mux.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest("GET", "/sw.js", nil))
 	mux.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest("GET", "/recent", nil))
 	pw.Close()
 	os.Stdout = old
 	out, _ := io.ReadAll(r)
-	if strings.Contains(string(out), "[Request") {
-		t.Fatalf("request log harus senyap secara default: %q", string(out))
+	s := string(out)
+	if strings.Contains(s, "GET /healthz") || strings.Contains(s, "GET /sw.js") {
+		t.Fatalf("noise request tidak boleh di-log: %q", s)
+	}
+	if !strings.Contains(s, "GET /recent") {
+		t.Fatalf("page request harus tetap tercatat: %q", s)
 	}
 }
 
