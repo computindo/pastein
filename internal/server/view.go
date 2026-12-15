@@ -116,10 +116,9 @@ func (h *Handler) ServeView(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	backURL := "/"
-	if strings.Contains(r.Referer(), "/recent") {
-		backURL = "/recent"
-	}
+	// Tombol back selalu menuju menu recent: halaman view sering dibuka
+	// langsung (link dibagikan) tanpa referer, jadi referer tidak diandalkan.
+	backURL := "/recent"
 
 	d := viewData{
 		Slug:      item.Slug,
