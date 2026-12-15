@@ -306,6 +306,21 @@ func TestDeleteSnippet(t *testing.T) {
 	}
 }
 
+func TestRequestLogQuiet(t *testing.T) {
+	_, _, mux := newTestHandler(t)
+	old := os.Stdout
+	r, pw, _ := os.Pipe()
+	os.Stdout = pw
+	mux.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest("GET", "/healthz", nil))
+	mux.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest("GET", "/recent", nil))
+	pw.Close()
+	os.Stdout = old
+	out, _ := io.ReadAll(r)
+	if strings.Contains(string(out), "[Request") {
+		t.Fatalf("request log harus senyap secara default: %q", string(out))
+	}
+}
+
 func TestGetSnippetBurnLogs(t *testing.T) {
 	_, _, mux := newTestHandler(t)
 	w := postJSON(t, mux, `{"content":"rahasia","language":"plaintext","expires_in":3600,"burn":true}`)

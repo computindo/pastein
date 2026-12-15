@@ -73,13 +73,19 @@ func (h *Handler) Router() chi.Router {
 	return r
 }
 
-// requestLogger mencatat method, path, status, ukuran, dan durasi
-// setiap request yang lewat.
+// requestLogger mencatat request hanya bila diminta (env PASTEIN_LOG_REQUESTS=1)
+// atau bila terjadi server error (5xx). Request biasa — page view, aset
+// static, polling /sw.js, /manifest.webmanifest, /healthz — tidak dicetak
+// supaya log tetap tenang dan hanya berisi kejadian penting (Burn, Delete,
+// cleanup, error, startup).
 func requestLogger(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		ww := middleware.NewWrapResponseWriter(w, r.ProtoMajor)
 		t := time.Now()
 		next.ServeHTTP(ww, r)
+		if ww.Status() < 500 && os.Getenv("PASTEIN_LOG_REQUESTS") != "1" {
+			return
+		}
 		logx.Info("Request", fmt.Sprintf("%s %s — %d %dB %v",
 			r.Method, r.URL.Path, ww.Status(), ww.BytesWritten(), time.Since(t).Round(time.Microsecond)))
 	})
