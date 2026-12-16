@@ -3,6 +3,7 @@ package server
 import (
 	"crypto/rand"
 	"encoding/json"
+	"fmt"
 	"net/http"
 
 	"pastein/internal/logx"
@@ -76,12 +77,15 @@ func (h *Handler) ServeFile(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, `{"error":"not found"}`, http.StatusNotFound)
 		return
 	}
+	// pastein-domain-log (16-12-26): field slug/ip pada log Burn file.
 	if item.Burn {
 		item.Burned = true
 		if err := h.store.Save(item); err != nil {
-			logx.Error("Burn", "failed to mark file "+slug+": "+err.Error())
+			logx.ErrorF("Burn", "failed to mark file "+slug+": "+err.Error(),
+				fmt.Sprintf("slug=%s", slug), fmt.Sprintf("ip=%s", clientIP(r)))
 		} else {
-			logx.Info("Burn", "file "+slug+" burned on first serve")
+			logx.InfoF("Burn", "file "+slug+" burned on first serve",
+				fmt.Sprintf("slug=%s", slug), fmt.Sprintf("ip=%s", clientIP(r)))
 		}
 	}
 
@@ -93,7 +97,8 @@ func (h *Handler) ServeFile(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) GetRecentAPI(w http.ResponseWriter, r *http.Request) {
 	items, err := h.store.ListRecent()
 	if err != nil {
-		logx.Error("recent", "failed to list recent: "+err.Error())
+		logx.ErrorF("recent", "failed to list recent: "+err.Error(),
+			fmt.Sprintf("ip=%s", clientIP(r)))
 		http.Error(w, `{"error":"internal server error"}`, http.StatusInternalServerError)
 		return
 	}

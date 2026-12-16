@@ -38,12 +38,15 @@ func (h *Handler) GetSnippet(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, `{"error":"burned"}`, http.StatusGone)
 		return
 	}
+	// pastein-domain-log (16-12-26): field slug/ip pada log Burn dan Delete.
 	if item.Burn {
 		item.Burned = true
 		if err := h.store.Save(item); err != nil {
-			logx.Error("Burn", "failed to mark "+slug+": "+err.Error())
+			logx.ErrorF("Burn", "failed to mark "+slug+": "+err.Error(),
+				fmt.Sprintf("slug=%s", slug), fmt.Sprintf("ip=%s", clientIP(r)))
 		} else {
-			logx.Info("Burn", "text "+slug+" burned on first serve")
+			logx.InfoF("Burn", "text "+slug+" burned on first serve",
+				fmt.Sprintf("slug=%s", slug), fmt.Sprintf("ip=%s", clientIP(r)))
 		}
 	}
 
@@ -110,9 +113,11 @@ func (h *Handler) ServeView(w http.ResponseWriter, r *http.Request) {
 	if item.Burn && item.Type == "text" {
 		item.Burned = true
 		if err := h.store.Save(item); err != nil {
-			logx.Error("Burn", "failed to mark page "+slug+": "+err.Error())
+			logx.ErrorF("Burn", "failed to mark page "+slug+": "+err.Error(),
+				fmt.Sprintf("slug=%s", slug), fmt.Sprintf("ip=%s", clientIP(r)))
 		} else {
-			logx.Info("Burn", "page "+slug+" burned on first view")
+			logx.InfoF("Burn", "page "+slug+" burned on first view",
+				fmt.Sprintf("slug=%s", slug), fmt.Sprintf("ip=%s", clientIP(r)))
 		}
 	}
 
@@ -151,7 +156,8 @@ func (h *Handler) ServeView(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) GetRecentPage(w http.ResponseWriter, r *http.Request) {
 	items, err := h.store.ListRecent()
 	if err != nil {
-		logx.Error("recent", "failed to list recent: "+err.Error())
+		logx.ErrorF("recent", "failed to list recent: "+err.Error(),
+			fmt.Sprintf("ip=%s", clientIP(r)))
 		renderError(w, http.StatusInternalServerError, "Gagal membaca daftar item.")
 		return
 	}
@@ -184,15 +190,19 @@ func (h *Handler) DeleteSnippet(w http.ResponseWriter, r *http.Request) {
 	slug := r.PathValue("slug")
 
 	if _, err := h.store.Get(slug); err != nil {
+		logx.WarnF("Delete", "not found",
+			fmt.Sprintf("slug=%s", slug), fmt.Sprintf("ip=%s", clientIP(r)))
 		http.Error(w, `{"error":"not found"}`, http.StatusNotFound)
 		return
 	}
 	if err := h.store.Delete(slug); err != nil {
-		logx.Error("Delete", "failed to delete "+slug+": "+err.Error())
+		logx.ErrorF("Delete", "failed to delete "+slug+": "+err.Error(),
+			fmt.Sprintf("slug=%s", slug), fmt.Sprintf("ip=%s", clientIP(r)))
 		http.Error(w, `{"error":"internal server error"}`, http.StatusInternalServerError)
 		return
 	}
-	logx.Info("Delete", "deleted "+slug)
+	logx.InfoF("Delete", "deleted "+slug,
+		fmt.Sprintf("slug=%s", slug), fmt.Sprintf("ip=%s", clientIP(r)))
 	w.WriteHeader(http.StatusNoContent)
 }
 

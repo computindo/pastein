@@ -4,6 +4,7 @@
 package main
 
 import (
+	"fmt"
 	"log"
 	"net/http"
 	"os"
@@ -50,7 +51,8 @@ func main() {
 
 	h := server.New(st, baseURL, maxUpload, defaultExpiry)
 	addr := ":" + port
-	logx.Info("Server", "PASTEIN starting on "+addr)
+	logx.InfoF("Server", "PASTEIN starting on "+addr,
+		fmt.Sprintf("log_level=%s", logx.CurrentLevel().LevelName()))
 	if err := http.ListenAndServe(addr, h.Router()); err != nil {
 		logx.Error("Server", "Fatal: "+err.Error())
 	}

@@ -8,8 +8,10 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"time"
 
+	"pastein/internal/logx"
 	"pastein/internal/store"
 )
 
@@ -87,6 +89,17 @@ func (h *Handler) CreateSnippet(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, `{"error":"internal server error"}`, http.StatusInternalServerError)
 		return
 	}
+
+	// pastein-domain-log (16-12-26): keterangan submit terbaca untuk debug —
+	// jam ada di timestamp baris, isi paste tidak pernah dicatat (hanya jumlah kata).
+	logx.InfoF("Create", "text submitted",
+		fmt.Sprintf("ip=%s", clientIP(r)),
+		fmt.Sprintf("slug=%s", slug),
+		fmt.Sprintf("words=%d", len(strings.Fields(req.Content))),
+		fmt.Sprintf("burn=%v", req.Burn),
+		fmt.Sprintf("ttl=%s", ttlLabel(req.ExpiresIn, permanent)),
+		fmt.Sprintf("lang=%s", req.Language),
+	)
 
 	resp := SnippetResponse{
 		Slug:      slug,
@@ -190,6 +203,20 @@ func (h *Handler) UploadFile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// pastein-domain-log (16-12-26): keterangan upload terbaca untuk debug;
+	// nama file asli hanya pada level Debug.
+	logx.InfoF("Create", "file uploaded",
+		fmt.Sprintf("ip=%s", clientIP(r)),
+		fmt.Sprintf("slug=%s", slug),
+		fmt.Sprintf("size=%d", size),
+		fmt.Sprintf("burn=%v", burn),
+		fmt.Sprintf("ttl=%s", ttlLabel(expiresIn, permanent)),
+	)
+	logx.DebugF("Create", "file detail",
+		fmt.Sprintf("slug=%s", slug),
+		fmt.Sprintf("filename=%s", header.Filename),
+	)
+
 	resp := SnippetResponse{
 		Slug:      slug,
 		URL:       h.baseURL + "/" + slug,
@@ -199,4 +226,16 @@ func (h *Handler) UploadFile(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(resp)
+}
+
+// ttlLabel memformat kedaluwarsa untuk field log: jam bila habis dibagi
+// 3600, detik bila tidak, "permanent" untuk item permanen.
+func ttlLabel(seconds int, permanent bool) string {
+	if permanent {
+		return "permanent"
+	}
+	if seconds%3600 == 0 {
+		return fmt.Sprintf("%dh", seconds/3600)
+	}
+	return fmt.Sprintf("%ds", seconds)
 }

@@ -23,19 +23,22 @@ func StartWorker(store *Storage, interval time.Duration) {
 func cleanup(store *Storage) {
 	items, err := store.ListExpired()
 	if err != nil {
-		logx.Error("cleanup", "error listing expired items: "+err.Error())
+		logx.ErrorF("cleanup", "error listing expired items: "+err.Error())
 		return
 	}
 
 	for _, item := range items {
 		if err := store.Delete(item.Slug); err != nil {
-			logx.Error("cleanup", "error deleting "+item.Slug+": "+err.Error())
+			logx.ErrorF("cleanup", "error deleting "+item.Slug+": "+err.Error(),
+				fmt.Sprintf("slug=%s", item.Slug))
 		} else {
-			logx.Info("cleanup", "deleted expired item "+item.Slug)
+			logx.InfoF("cleanup", "deleted expired item "+item.Slug,
+				fmt.Sprintf("slug=%s", item.Slug))
 		}
 	}
 
 	if len(items) > 0 {
-		logx.Info("cleanup", fmt.Sprintf("removed %d expired items", len(items)))
+		logx.InfoF("cleanup", fmt.Sprintf("removed %d expired items", len(items)),
+			fmt.Sprintf("count=%d", len(items)))
 	}
 }
