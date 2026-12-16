@@ -77,6 +77,7 @@ func (h *Handler) ServeFile(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, `{"error":"not found"}`, http.StatusNotFound)
 		return
 	}
+	// pastein-domain-log (16-12-26): field slug/ip pada log Burn file.
 	if item.Burn {
 		item.Burned = true
 		if err := h.store.Save(item); err != nil {
