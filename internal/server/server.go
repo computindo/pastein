@@ -11,6 +11,7 @@ package server
 
 import (
 	"fmt"
+	"net"
 	"net/http"
 	"os"
 	"strings"
@@ -74,22 +75,76 @@ func (h *Handler) Router() chi.Router {
 	return r
 }
 
-// requestLogger mencatat setiap request kecuali noise yang tidak berguna
-// di log: aset static (/static/...), service worker (/sw.js), manifest
-// PWA, dan /healthz. Page view + API + file tetap tercatat; error 5xx
-// selalu dicetak. Set PASTEIN_LOG_REQUESTS=1 untuk mencatat semuanya
-// termasuk noise (debug).
+// requestLogger mencatat request dengan field terstruktur ala 9router:
+// method+path sebagai pesan, route/status/bytes/durasi/ip sebagai field.
+// pastein-request-fields (16-12-26):
+//   - 5xx -> Error, 4xx -> Warn, API/file sukses -> Info,
+//     page view sukses -> Debug
+//   - path noise (static/sw/manifest/healthz) -> Debug, kecuali
+//     PASTEIN_LOG_REQUESTS=1 yang menaikkannya ke Info (kompatibel lama).
 func requestLogger(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		ww := middleware.NewWrapResponseWriter(w, r.ProtoMajor)
 		t := time.Now()
 		next.ServeHTTP(ww, r)
-		if isLogNoise(r.URL.Path) && ww.Status() < 500 && os.Getenv("PASTEIN_LOG_REQUESTS") != "1" {
-			return
+
+		status := ww.Status()
+		route := chi.RoutePattern(r.Context())
+		if route == "" {
+			route = r.URL.Path
 		}
-		logx.Info("Request", fmt.Sprintf("%s %s — %d %dB %v",
-			r.Method, r.URL.Path, ww.Status(), ww.BytesWritten(), time.Since(t).Round(time.Microsecond)))
+		fields := []string{
+			fmt.Sprintf("route=%s", route),
+			fmt.Sprintf("status=%d", status),
+			fmt.Sprintf("bytes=%d", ww.BytesWritten()),
+			fmt.Sprintf("ms=%d", time.Since(t).Milliseconds()),
+			fmt.Sprintf("ip=%s", clientIP(r)),
+		}
+		msg := fmt.Sprintf("%s %s", r.Method, r.URL.Path)
+
+		switch {
+		case status >= 500:
+			logx.ErrorF("Request", msg, fields...)
+		case isLogNoise(r.URL.Path):
+			if os.Getenv("PASTEIN_LOG_REQUESTS") == "1" {
+				logx.InfoF("Request", msg, fields...)
+			} else {
+				logx.DebugF("Request", msg, fields...)
+			}
+		case status >= 400:
+			logx.WarnF("Request", msg, fields...)
+		case isPageView(r.URL.Path):
+			logx.DebugF("Request", msg, fields...)
+		default:
+			logx.InfoF("Request", msg, fields...)
+		}
 	})
+}
+
+// isPageView melaporkan path halaman HTML (home, recent, detail slug)
+// yang suksesnya cukup dicatat pada level Debug.
+func isPageView(path string) bool {
+	if path == "/" || path == "/recent" {
+		return true
+	}
+	return strings.HasPrefix(path, "/") &&
+		!strings.HasPrefix(path, "/api/") &&
+		!strings.HasPrefix(path, "/files/") &&
+		!strings.Contains(path[1:], "/")
+}
+
+// clientIP mengembalikan IP klien: entri pertama X-Forwarded-For bila
+// ada (pastein duduk di belakang reverse proxy), selain itu RemoteAddr.
+func clientIP(r *http.Request) string {
+	if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
+		if first := strings.TrimSpace(strings.SplitN(xff, ",", 2)[0]); first != "" {
+			return first
+		}
+	}
+	if ip, _, err := net.SplitHostPort(r.RemoteAddr); err == nil {
+		return ip
+	}
+	return r.RemoteAddr
 }
 
 // isLogNoise melaporkan path yang terlalu ramai untuk dicatat (aset static,

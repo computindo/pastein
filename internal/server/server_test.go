@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"pastein/internal/logx"
 	"pastein/internal/store"
 )
 
@@ -307,22 +308,44 @@ func TestDeleteSnippet(t *testing.T) {
 }
 
 func TestRequestLogFiltersNoise(t *testing.T) {
+	// Spec 16-12-26 (pastein-request-fields): noise dan page view sukses
+	// turun ke level Debug — hilang pada level info default, muncul
+	// lengkap ber-field pada level debug. Assertion lama yang menuntut
+	// GET /recent tercatat di level info dibalik sesuai spesifikasi baru.
 	_, _, mux := newTestHandler(t)
-	old := os.Stdout
-	r, pw, _ := os.Pipe()
-	os.Stdout = pw
-	mux.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest("GET", "/healthz", nil))
-	mux.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest("GET", "/sw.js", nil))
-	mux.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest("GET", "/recent", nil))
-	pw.Close()
-	os.Stdout = old
-	out, _ := io.ReadAll(r)
-	s := string(out)
-	if strings.Contains(s, "GET /healthz") || strings.Contains(s, "GET /sw.js") {
-		t.Fatalf("noise request tidak boleh di-log: %q", s)
+	serveCapture := func() string {
+		old := os.Stdout
+		r, pw, _ := os.Pipe()
+		os.Stdout = pw
+		mux.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest("GET", "/healthz", nil))
+		mux.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest("GET", "/sw.js", nil))
+		mux.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest("GET", "/recent", nil))
+		pw.Close()
+		os.Stdout = old
+		out, _ := io.ReadAll(r)
+		return string(out)
 	}
-	if !strings.Contains(s, "GET /recent") {
-		t.Fatalf("page request harus tetap tercatat: %q", s)
+
+	if !logx.SetLevel("info") {
+		t.Fatal("SetLevel(info) harus sukses")
+	}
+	defer logx.SetLevel("info")
+	s := serveCapture()
+	if strings.Contains(s, "GET /healthz") || strings.Contains(s, "GET /sw.js") {
+		t.Fatalf("noise request tidak boleh di-log pada level info: %q", s)
+	}
+	if strings.Contains(s, "GET /recent") {
+		t.Fatalf("page view sukses sekarang level Debug, tidak boleh muncul di info: %q", s)
+	}
+
+	if !logx.SetLevel("debug") {
+		t.Fatal("SetLevel(debug) harus sukses")
+	}
+	s = serveCapture()
+	for _, want := range []string{"GET /healthz", "GET /sw.js", "GET /recent", "route=/recent", "status=200", "ip=192.0.2.1"} {
+		if !strings.Contains(s, want) {
+			t.Fatalf("log level debug kurang %q: %q", want, s)
+		}
 	}
 }
 
