@@ -89,7 +89,7 @@ func requestLogger(next http.Handler) http.Handler {
 		next.ServeHTTP(ww, r)
 
 		status := ww.Status()
-		route := chi.RoutePattern(r.Context())
+		route := chi.RouteContext(r.Context()).RoutePattern()
 		if route == "" {
 			route = r.URL.Path
 		}
