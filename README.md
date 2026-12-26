@@ -14,13 +14,12 @@
   </p>
 
   <p align="center">
-    <strong>Copy. Paste. Gone in an hour.</strong>
+    <strong>Copy. Paste. Gone when read.</strong>
     <br />
     <em>A fast, private, self-hosted pastebin with burn-after-read — built for sharing snippets and files across devices.</em>
   </p>
 
   <p align="center">
-    <a href="https://p1.naufalisme.my.id"><b>Live Demo</b></a> •
     <a href="#features"><b>Features</b></a> •
     <a href="#quick-start"><b>Quick Start</b></a> •
     <a href="#configuration"><b>Configuration</b></a> •
@@ -41,9 +40,9 @@
 <hr />
 
 > [!CAUTION]
-> **OFFICIAL INSTANCE — PASTEIN IS SELF-HOSTED**
+> **SELF-HOSTED PROJECT**
 >
-> The only official instance is **[p1.naufalisme.my.id](https://p1.naufalisme.my.id)**. Any other site or mirror using the Pastein name is unofficial, unaffiliated, and not maintained by this project — don't trust it with your pastes.
+> Pastein is intended to be self-hosted on your own infrastructure. Only pull official images from `ghcr.io/computindo/pastein`. Any third-party site or mirror using the Pastein name is unofficial, unaffiliated, and not maintained by this project.
 >
 > The `data/` folder holds your uploads and must **never** be committed to git.
 
@@ -133,7 +132,7 @@
       <div align="left">
         <h3>Self-Hosting</h3>
         <ul>
-          <li>One Docker image from GHCR (23 MB), no database server</li>
+          <li>One Docker image from GHCR (~25 MB), no database server</li>
           <li>Configuration via environment variables only</li>
           <li>Expiry cleanup built in — set it and forget it</li>
         </ul>
@@ -143,7 +142,7 @@
       <div align="left">
         <h3>Development</h3>
         <ul>
-          <li>Go 1.25 + chi v5 router, tiny codebase</li>
+          <li>Go 1.25 + chi v5 router, Vite + Tailwind v4 + TypeScript</li>
           <li>GitHub Actions builds <code>:dev</code> and <code>:latest</code> images</li>
           <li>Branch workflow: features land on <code>dev</code> first</li>
         </ul>
@@ -205,7 +204,6 @@ services:
       - "8282:8282"
     volumes:
       - ./data:/app/data
-      - ./static:/app/static
       - /etc/localtime:/etc/localtime:ro
       - /usr/share/zoneinfo:/usr/share/zoneinfo:ro
     environment:
@@ -217,13 +215,12 @@ services:
       - DEFAULT_EXPIRY=86400
       - CLEANUP_INTERVAL=900
       - PORT=8282
-      - STATIC_DIR=/app/static
 ```
 
 Open `http://localhost:8282` and start pasting. Put it behind your own reverse proxy with HTTPS for real use.
 
 > [!WARNING]
-> **Official downloads only:** the only official Pastein instance is [p1.naufalisme.my.id](https://p1.naufalisme.my.id), and the only official image is `ghcr.io/computindo/pastein` from this repository. Third-party mirrors are not verified or supported.
+> **Official downloads only:** the only official container image is `ghcr.io/computindo/pastein` from this repository. Third-party mirrors are not verified or supported.
 
 ---
 
@@ -265,7 +262,7 @@ Interested in building the project or contributing? Pastein is a small Go codeba
 ```bash
 git clone https://github.com/computindo/pastein.git
 cd pastein
-go run .            # serves on :8282
+make build
 docker build -t pastein .
 ```
 
@@ -288,7 +285,7 @@ Pastein is made possible by the work of many open-source projects and communitie
 Pastein is an independent self-hosted tool.
 
 - Pastes are user content. Operators are responsible for what their instance stores and serves.
-- This project is not a hosted service — the demo instance is provided as-is, without warranty or uptime guarantees.
+- This project is not a hosted service and is provided as-is, without warranty or uptime guarantees.
 - Don't paste anything you wouldn't show a stranger on a public instance.
 
 ## ⚖️ License, Copyright, and Trademark Notice

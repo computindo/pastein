@@ -14,13 +14,12 @@
   </p>
 
   <p align="center">
-    <strong>Salin. Tempel. Lenyap dalam sejam.</strong>
+    <strong>Salin. Tempel. Lenyap saat dibaca.</strong>
     <br />
     <em>Pastebin self-hosted yang cepat dan privat dengan burn after read — dibuat untuk berbagi potongan teks dan file lintas perangkat.</em>
   </p>
 
   <p align="center">
-    <a href="https://p1.naufalisme.my.id"><b>Demo Langsung</b></a> •
     <a href="#fitur"><b>Fitur</b></a> •
     <a href="#mulai-cepat"><b>Mulai Cepat</b></a> •
     <a href="#konfigurasi"><b>Konfigurasi</b></a> •
@@ -41,9 +40,9 @@
 <hr />
 
 > [!CAUTION]
-> **INSTANSI RESMI — PASTEIN ITU SELF-HOSTED**
+> **PROYEK SELF-HOSTED**
 >
-> Satu-satunya instansi resmi adalah **[p1.naufalisme.my.id](https://p1.naufalisme.my.id)**. Situs atau mirror lain yang memakai nama Pastein bersifat tidak resmi, tidak berafiliasi, dan tidak dikelola proyek ini — jangan percayakan paste lo ke sana.
+> Pastein ditujukan untuk di-self-host di infrastruktur lo sendiri. Hanya gunakan image resmi dari `ghcr.io/computindo/pastein`. Situs atau mirror pihak ketiga yang memakai nama Pastein bersifat tidak resmi, tidak berafiliasi, dan tidak dikelola proyek ini.
 >
 > Folder `data/` berisi upload pengguna dan **tidak boleh pernah** di-commit ke git.
 
@@ -133,7 +132,7 @@
       <div align="left">
         <h3>Self-Hosting</h3>
         <ul>
-          <li>Satu image Docker dari GHCR (23 MB), tanpa server database</li>
+          <li>Satu image Docker dari GHCR (~25 MB), tanpa server database</li>
           <li>Konfigurasi hanya lewat environment variable</li>
           <li>Pembersihan kedaluwarsa bawaan — atur sekali, beres</li>
         </ul>
@@ -143,7 +142,7 @@
       <div align="left">
         <h3>Pengembangan</h3>
         <ul>
-          <li>Go 1.25 + router chi v5, codebase kecil</li>
+          <li>Go 1.25 + router chi v5, Vite + Tailwind v4 + TypeScript</li>
           <li>GitHub Actions membangun image <code>:dev</code> dan <code>:latest</code></li>
           <li>Alur branch: fitur mendarat di <code>dev</code> dulu</li>
         </ul>
@@ -205,7 +204,6 @@ services:
       - "8282:8282"
     volumes:
       - ./data:/app/data
-      - ./static:/app/static
       - /etc/localtime:/etc/localtime:ro
       - /usr/share/zoneinfo:/usr/share/zoneinfo:ro
     environment:
@@ -217,13 +215,12 @@ services:
       - DEFAULT_EXPIRY=86400
       - CLEANUP_INTERVAL=900
       - PORT=8282
-      - STATIC_DIR=/app/static
 ```
 
 Buka `http://localhost:8282` dan mulai menempel. Untuk pemakaian nyata, taruh di belakang reverse proxy lo sendiri dengan HTTPS.
 
 > [!WARNING]
-> **Unduhan resmi saja:** satu-satunya instansi resmi Pastein adalah [p1.naufalisme.my.id](https://p1.naufalisme.my.id), dan satu-satunya image resmi adalah `ghcr.io/computindo/pastein` dari repo ini. Mirror pihak ketiga tidak terverifikasi dan tidak didukung.
+> **Unduhan resmi saja:** satu-satunya image resmi adalah `ghcr.io/computindo/pastein` dari repo ini. Mirror pihak ketiga tidak terverifikasi dan tidak didukung.
 
 ---
 
@@ -265,7 +262,7 @@ Tertarik membangun proyek atau berkontribusi? Pastein adalah codebase Go yang ke
 ```bash
 git clone https://github.com/computindo/pastein.git
 cd pastein
-go run .            # berjalan di :8282
+make build
 docker build -t pastein .
 ```
 
@@ -288,7 +285,7 @@ Pastein terwujud berkat kerja banyak proyek dan komunitas open-source:
 Pastein adalah tool self-hosted yang independen.
 
 - Paste adalah konten pengguna. Operator bertanggung jawab atas apa yang disimpan dan disajikan instansinya.
-- Proyek ini bukan layanan hosted — instansi demo disediakan apa adanya, tanpa garansi maupun jaminan uptime.
+- Proyek ini bukan layanan hosted — disediakan apa adanya, tanpa garansi maupun jaminan uptime.
 - Jangan tempel apa pun yang tidak akan lo tunjukkan ke orang asing di instansi publik.
 
 ## ⚖️ Lisensi, Hak Cipta, dan Pemberitahuan Merek
