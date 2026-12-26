@@ -1,6 +1,6 @@
 <div align="center">
 
-  <img src="static/icons/icon-512.png" width="160" height="160" alt="Logo Pastein" style="border-radius: 22%">
+  <img src="public/icons/icon-512.png" width="160" height="160" alt="Logo Pastein" style="border-radius: 22%">
 
   <h1>Pastein</h1>
 
@@ -58,7 +58,7 @@
 ---
 
 > [!IMPORTANT]
-> **Burn After Read bersifat first-delivery-wins:** pembaca pertama menerima isi, semua pembaca berikutnya mendapat `410` (hilang) atau `404`. TTL-nya dipaksa 1 jam di server.
+> **Burn After Read bersifat first-delivery-wins:** pembaca pertama menerima isi, semua pembaca berikutnya mendapat `410` (hilang) atau `404`. Kedaluwarsa dikunci ke **Permanen** sampai dibaca pertama kali — tidak ada batas waktu 1 jam.
 
 ---
 
@@ -164,7 +164,7 @@ Centang **Burn after read** dan paste menghancurkan diri sendiri pada tampilan p
 
 - **Paste teks** — baca pertama dapat isinya, baca berikutnya membalas HTTP `410` ("Sudah Diburn")
 - **Paste file** — pembaca pertama mengunduh file sekali, request berikutnya membalas `404`
-- Metadata disimpan sampai kedaluwarsa (1 jam, dipaksa di server) supaya daftar recent dan halaman error tetap jujur — item yang sudah diburn tidak pernah muncul di Recent
+- Kedaluwarsa dikunci ke **Permanen** sampai pengiriman pertama (isi/file langsung dihapus saat dibaca) — item yang sudah diburn tidak pernah muncul di Recent
 
 ---
 
@@ -237,7 +237,6 @@ Buka `http://localhost:8282` dan mulai menempel. Untuk pemakaian nyata, taruh di
 | `PORT` | `8282` | Port listen |
 | `DATA_DIR` | `./data` | Tempat metadata paste dan upload disimpan |
 | `UPLOAD_DIR` | `/app/data/uploads` | Penyimpanan file upload (di dalam `DATA_DIR`) |
-| `STATIC_DIR` | `./static` | Direktori aset statis frontend |
 | `MAX_UPLOAD_SIZE` | `52428800` | Ukuran upload maksimum dalam byte (50 MB) |
 | `DEFAULT_EXPIRY` | `86400` | Umur paste default dalam detik (fallback 24 jam) |
 | `CLEANUP_INTERVAL` | `900` | Interval sweep paste kedaluwarsa dalam detik |
@@ -306,8 +305,8 @@ Lihat berkas [`LICENSE`](LICENSE) untuk ketentuan lengkapnya.
 
 <div align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="static/icons/pastein-white.svg">
-    <img src="static/icons/pastein-black.svg" alt="Banner Pastein" width="180">
+    <source media="(prefers-color-scheme: dark)" srcset="public/icons/pastein-white.svg">
+    <img src="public/icons/pastein-black.svg" alt="Banner Pastein" width="180">
   </picture>
   <p><b>Kalau Pastein bikin berbagi potongan jadi effortless, pertimbangkan kasih kami ⭐</b></p>
 </div>

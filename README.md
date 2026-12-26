@@ -1,6 +1,6 @@
 <div align="center">
 
-  <img src="static/icons/icon-512.png" width="160" height="160" alt="Pastein Logo" style="border-radius: 22%">
+  <img src="public/icons/icon-512.png" width="160" height="160" alt="Pastein Logo" style="border-radius: 22%">
 
   <h1>Pastein</h1>
 
@@ -58,7 +58,7 @@
 ---
 
 > [!IMPORTANT]
-> **Burn After Read is first-delivery-wins:** the first reader receives the content, everyone after that gets `410` (gone) or `404`. Its TTL is forced to 1 hour on the server.
+> **Burn After Read is first-delivery-wins:** the first reader receives the content, everyone after that gets `410` (gone) or `404`. Expiration is locked to **Permanent** until the first read — there is no 1-hour timeout.
 
 ---
 
@@ -164,7 +164,7 @@ Tick **Burn after read** and the paste self-destructs on first view. The server 
 
 - **Text pastes** — first read gets the content, later reads return HTTP `410` ("Sudah Diburn")
 - **File pastes** — first reader downloads the file once, later requests return `404`
-- Metadata is kept until expiry (1 hour, forced server-side) so recent lists and error pages stay honest — burned items never appear in Recent
+- Expiration is locked to **Permanent** until first delivery (content/file payload is wiped immediately upon read) — burned items never appear in Recent
 
 ---
 
@@ -237,7 +237,6 @@ Open `http://localhost:8282` and start pasting. Put it behind your own reverse p
 | `PORT` | `8282` | Listen port |
 | `DATA_DIR` | `./data` | Where paste metadata and uploads are stored |
 | `UPLOAD_DIR` | `/app/data/uploads` | Uploaded file storage (inside `DATA_DIR`) |
-| `STATIC_DIR` | `./static` | Static frontend assets directory |
 | `MAX_UPLOAD_SIZE` | `52428800` | Max upload size in bytes (50 MB) |
 | `DEFAULT_EXPIRY` | `86400` | Default paste lifetime in seconds (24 h fallback) |
 | `CLEANUP_INTERVAL` | `900` | Expired paste sweep interval in seconds |
@@ -306,8 +305,8 @@ See the [`LICENSE`](LICENSE) file for the complete terms.
 
 <div align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="static/icons/pastein-white.svg">
-    <img src="static/icons/pastein-black.svg" alt="Pastein Banner" width="180">
+    <source media="(prefers-color-scheme: dark)" srcset="public/icons/pastein-white.svg">
+    <img src="public/icons/pastein-black.svg" alt="Pastein Banner" width="180">
   </picture>
   <p><b>If Pastein made sharing snippets effortless, please consider giving us a ⭐</b></p>
 </div>
