@@ -1,0 +1,16 @@
+{{define "error"}}<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>{{.Code}} — pastein</title>
+    <style>html,body{background:#000;color:#555;font-family:Arial,sans-serif;height:100%;margin:0}main{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 24px}h1{font-size:110px;margin:0;line-height:1}p{font-size:15px;max-width:34em}</style>
+</head>
+<body>
+    <main>
+        <h1>{{.Code}}</h1>
+        <p>{{.Message}}</p>
+        <p><a href="/" style="color:#38bdf8">← Kembali</a></p>
+    </main>
+</body>
+</html>{{end}}

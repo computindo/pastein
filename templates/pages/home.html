@@ -1,0 +1,107 @@
+{{define "content"}}
+<div class="top-overlay" aria-hidden="false">
+    <div class="top-overlay-inner">
+        <a href="/recent" class="overlay-btn" title="Recent">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                <path d="M3 3v5h5" />
+                <path d="M12 7v5l4 2" />
+            </svg>
+        </a>
+    </div>
+</div>
+
+<main class="draft-page">
+    <div class="draft-col">
+        <div class="empty-state" id="empty-state">
+            <div class="empty-logo" aria-hidden="true">
+                <svg viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="128" cy="128" r="99" stroke="currentColor" stroke-width="13"/>
+                    <g transform="rotate(-15 128 128)">
+                        <path d="M98 82 H74 V174 H98" stroke="currentColor" stroke-width="13"/>
+                        <path d="M158 82 H182 V174 H158" stroke="currentColor" stroke-width="13"/>
+                        <path d="M118 182 L230 70" stroke="currentColor" stroke-width="21"/>
+                    </g>
+                </svg>
+            </div>
+            <p class="greeting" id="greeting">Selamat datang</p>
+        </div>
+
+        <form id="paste-form" class="composer-outer">
+            <div class="context-header">
+                <button type="button" id="attach-btn" class="uiv-btn" aria-label="Lampirkan file">
+                    <span class="uiv-plus"></span>
+                    <span class="uiv-txt">Lampirkan</span>
+                </button>
+
+                <div class="pill-select-wrap" id="expiry-dd">
+                    <button type="button" id="expiry-dd-btn" class="pill-select" aria-haspopup="listbox">
+                        <span id="expiry-dd-label">1 Jam</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                    </button>
+                    <div class="pill-menu" id="expiry-dd-menu" role="listbox" hidden>
+                        <button type="button" class="pill-option selected" data-value="3600">1 Jam</button>
+                        <button type="button" class="pill-option" data-value="86400">24 Jam</button>
+                        <button type="button" class="pill-option" data-value="604800">7 Hari</button>
+                        <button type="button" class="pill-option" data-value="2592000">30 Hari</button>
+                        <button type="button" class="pill-option" data-value="custom">Custom</button>
+                        <button type="button" class="pill-option" data-value="0">Permanen</button>
+                    </div>
+                </div>
+                <select id="expiry-select" class="sr-only-select" tabindex="-1" aria-hidden="true">
+                    <option value="3600" selected>1 Jam</option>
+                    <option value="86400">24 Jam</option>
+                    <option value="604800">7 Hari</option>
+                    <option value="2592000">30 Hari</option>
+                    <option value="custom">Custom</option>
+                    <option value="0">Permanen</option>
+                </select>
+                <span id="custom-expiry" class="custom-expiry hidden">
+                    <input type="number" id="custom-value" class="text-ctl" min="1" value="1">
+                    <select id="custom-unit" class="select-ctl">
+                        <option value="3600">Jam</option>
+                        <option value="86400">Hari</option>
+                    </select>
+                </span>
+
+                <label class="burn-check" title="Burn after read — paste dihapus otomatis setelah dibaca sekali">
+                    <input type="checkbox" id="burn-flag" aria-label="Burn after read">
+                    <svg viewBox="0 0 64 64" height="2em" width="2em">
+                        <path d="M 0 16 V 56 A 8 8 90 0 0 8 64 H 56 A 8 8 90 0 0 64 56 V 8 A 8 8 90 0 0 56 0 H 8 A 8 8 90 0 0 0 8 V 16 L 32 48 L 64 16 V 8 A 8 8 90 0 0 56 0 H 8 A 8 8 90 0 0 0 8 V 56 A 8 8 90 0 0 8 64 H 56 A 8 8 90 0 0 64 56 V 16" pathLength="575.0541381835938" class="path"></path>
+                    </svg>
+                    <span class="burn-text">Burn after read</span>
+                </label>
+            </div>
+
+            <div class="composer-card">
+                <div class="attach-pills" id="file-chips"></div>
+                <input type="file" id="file-input" class="hidden" multiple>
+
+                <textarea id="content-input" class="composer-input" placeholder="Tempel teks atau file..." rows="2"></textarea>
+
+                <div class="composer-toolbar">
+                    <div class="toolbar-right">
+                        <button type="button" id="submit-btn" class="send-btn" disabled aria-label="Buat paste">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <section id="result-section" class="hidden">
+            <div class="result-strip">
+                <a id="result-url" class="result-url" href="#" target="_blank"></a>
+                <button type="button" id="copy-btn" class="btn-secondary">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                    Copy
+                </button>
+            </div>
+        </section>
+    </div>
+</main>
+{{end}}
+
+{{define "scripts"}}
+{{with viteJS "ts/main.ts"}}<script type="module" src="{{.}}"></script>{{end}}
+{{end}}
