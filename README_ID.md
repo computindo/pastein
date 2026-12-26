@@ -65,11 +65,11 @@
 
 <div align="center" id="screenshot">
 
-<img src="docs/screenshots/home.png" alt="Composer" width="30%" />
-<img src="docs/screenshots/burn.png" alt="Burn after read" width="30%" />
-<img src="docs/screenshots/view.png" alt="Melihat paste" width="30%" />
-<img src="docs/screenshots/recent.png" alt="Paste terbaru" width="30%" />
-<img src="docs/screenshots/mobile.png" alt="Composer mobile" width="30%" />
+<img src="public/img/home.png" alt="Composer" width="30%" />
+<img src="public/img/burn.png" alt="Burn after read" width="30%" />
+<img src="public/img/view.png" alt="Melihat paste" width="30%" />
+<img src="public/img/recent.png" alt="Paste terbaru" width="30%" />
+<img src="public/img/mobile.png" alt="Composer mobile" width="30%" />
 
 </div>
 
