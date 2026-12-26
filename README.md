@@ -205,7 +205,6 @@ services:
       - "8282:8282"
     volumes:
       - ./data:/app/data
-      - ./static:/app/static
       - /etc/localtime:/etc/localtime:ro
       - /usr/share/zoneinfo:/usr/share/zoneinfo:ro
     environment:
@@ -217,7 +216,6 @@ services:
       - DEFAULT_EXPIRY=86400
       - CLEANUP_INTERVAL=900
       - PORT=8282
-      - STATIC_DIR=/app/static
 ```
 
 Open `http://localhost:8282` and start pasting. Put it behind your own reverse proxy with HTTPS for real use.
