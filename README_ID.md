@@ -14,7 +14,7 @@
   </p>
 
   <p align="center">
-    <strong>Salin. Tempel. Lenyap dalam sejam.</strong>
+    <strong>Salin. Tempel. Lenyap saat dibaca.</strong>
     <br />
     <em>Pastebin self-hosted yang cepat dan privat dengan burn after read — dibuat untuk berbagi potongan teks dan file lintas perangkat.</em>
   </p>
@@ -132,7 +132,7 @@
       <div align="left">
         <h3>Self-Hosting</h3>
         <ul>
-          <li>Satu image Docker dari GHCR (23 MB), tanpa server database</li>
+          <li>Satu image Docker dari GHCR (~25 MB), tanpa server database</li>
           <li>Konfigurasi hanya lewat environment variable</li>
           <li>Pembersihan kedaluwarsa bawaan — atur sekali, beres</li>
         </ul>
@@ -142,7 +142,7 @@
       <div align="left">
         <h3>Pengembangan</h3>
         <ul>
-          <li>Go 1.25 + router chi v5, codebase kecil</li>
+          <li>Go 1.25 + router chi v5, Vite + Tailwind v4 + TypeScript</li>
           <li>GitHub Actions membangun image <code>:dev</code> dan <code>:latest</code></li>
           <li>Alur branch: fitur mendarat di <code>dev</code> dulu</li>
         </ul>
@@ -262,7 +262,7 @@ Tertarik membangun proyek atau berkontribusi? Pastein adalah codebase Go yang ke
 ```bash
 git clone https://github.com/computindo/pastein.git
 cd pastein
-go run .            # berjalan di :8282
+make build
 docker build -t pastein .
 ```
 
@@ -285,7 +285,7 @@ Pastein terwujud berkat kerja banyak proyek dan komunitas open-source:
 Pastein adalah tool self-hosted yang independen.
 
 - Paste adalah konten pengguna. Operator bertanggung jawab atas apa yang disimpan dan disajikan instansinya.
-- Proyek ini bukan layanan hosted — instansi demo disediakan apa adanya, tanpa garansi maupun jaminan uptime.
+- Proyek ini bukan layanan hosted — disediakan apa adanya, tanpa garansi maupun jaminan uptime.
 - Jangan tempel apa pun yang tidak akan lo tunjukkan ke orang asing di instansi publik.
 
 ## ⚖️ Lisensi, Hak Cipta, dan Pemberitahuan Merek

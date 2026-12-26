@@ -3,4 +3,3 @@ public/**/*.css linguist-vendored
 public/sw.js linguist-vendored
 public/vite.config.js linguist-vendored
 *.config.js linguist-vendored
-

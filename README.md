@@ -14,7 +14,7 @@
   </p>
 
   <p align="center">
-    <strong>Copy. Paste. Gone in an hour.</strong>
+    <strong>Copy. Paste. Gone when read.</strong>
     <br />
     <em>A fast, private, self-hosted pastebin with burn-after-read — built for sharing snippets and files across devices.</em>
   </p>
@@ -132,7 +132,7 @@
       <div align="left">
         <h3>Self-Hosting</h3>
         <ul>
-          <li>One Docker image from GHCR (23 MB), no database server</li>
+          <li>One Docker image from GHCR (~25 MB), no database server</li>
           <li>Configuration via environment variables only</li>
           <li>Expiry cleanup built in — set it and forget it</li>
         </ul>
@@ -142,7 +142,7 @@
       <div align="left">
         <h3>Development</h3>
         <ul>
-          <li>Go 1.25 + chi v5 router, tiny codebase</li>
+          <li>Go 1.25 + chi v5 router, Vite + Tailwind v4 + TypeScript</li>
           <li>GitHub Actions builds <code>:dev</code> and <code>:latest</code> images</li>
           <li>Branch workflow: features land on <code>dev</code> first</li>
         </ul>
@@ -262,7 +262,7 @@ Interested in building the project or contributing? Pastein is a small Go codeba
 ```bash
 git clone https://github.com/computindo/pastein.git
 cd pastein
-go run .            # serves on :8282
+make build
 docker build -t pastein .
 ```
 
@@ -285,7 +285,7 @@ Pastein is made possible by the work of many open-source projects and communitie
 Pastein is an independent self-hosted tool.
 
 - Pastes are user content. Operators are responsible for what their instance stores and serves.
-- This project is not a hosted service — the demo instance is provided as-is, without warranty or uptime guarantees.
+- This project is not a hosted service and is provided as-is, without warranty or uptime guarantees.
 - Don't paste anything you wouldn't show a stranger on a public instance.
 
 ## ⚖️ License, Copyright, and Trademark Notice
