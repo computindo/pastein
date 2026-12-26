@@ -4,10 +4,10 @@ build-assets:
 	npm --prefix public run build
 
 build: build-assets
-	go build -tags fs_embed -o pastein ./cmd/pastein
+	go build -tags fs_embed -o pastein ./cmd
 
 dev:
-	go run ./cmd/pastein
+	go run ./cmd
 
 test:
 	go test ./...

@@ -13,7 +13,7 @@ RUN go mod download
 COPY . .
 COPY --from=assets /app/public/assets ./public/assets
 COPY --from=assets /app/public/.vite ./public/.vite
-RUN CGO_ENABLED=0 GOOS=linux go build -tags fs_embed -ldflags="-s -w" -o pastein ./cmd/pastein
+RUN CGO_ENABLED=0 GOOS=linux go build -tags fs_embed -ldflags="-s -w" -o pastein ./cmd
 
 FROM alpine:latest
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup
