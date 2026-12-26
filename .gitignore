@@ -4,3 +4,6 @@ data/
 /pastein
 /paste-in
 *.bak
+public/node_modules/
+public/assets/
+public/.vite/

@@ -1,0 +1,3 @@
+templates/**/* linguist-vendored
+public/**/*.css linguist-vendored
+*.config.js linguist-vendored

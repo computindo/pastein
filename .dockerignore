@@ -3,3 +3,8 @@ paste-in
 pastein
 *.db
 .env
+*.bak
+.git
+public/node_modules
+public/assets
+public/.vite

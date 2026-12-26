@@ -1,0 +1,19 @@
+{{define "base"}}<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#171717">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <title>{{block "title" .}}PASTEIN{{end}}</title>
+    <link rel="icon" href="/icons/favicon.ico">
+    {{with viteCSS "css/main.css"}}<link rel="stylesheet" href="{{.}}">{{end}}
+</head>
+<body class="{{block "body_class" .}}{{end}}">
+    {{block "content" .}}{{end}}
+    <div id="toast-container"></div>
+    {{block "scripts" .}}{{end}}
+    {{with viteJS "ts/pwa.ts"}}<script type="module" src="{{.}}"></script>{{end}}
+</body>
+</html>{{end}}
