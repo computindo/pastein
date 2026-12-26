@@ -20,7 +20,6 @@
   </p>
 
   <p align="center">
-    <a href="https://p1.naufalisme.my.id"><b>Demo Langsung</b></a> •
     <a href="#fitur"><b>Fitur</b></a> •
     <a href="#mulai-cepat"><b>Mulai Cepat</b></a> •
     <a href="#konfigurasi"><b>Konfigurasi</b></a> •
@@ -41,9 +40,9 @@
 <hr />
 
 > [!CAUTION]
-> **INSTANSI RESMI — PASTEIN ITU SELF-HOSTED**
+> **PROYEK SELF-HOSTED**
 >
-> Satu-satunya instansi resmi adalah **[p1.naufalisme.my.id](https://p1.naufalisme.my.id)**. Situs atau mirror lain yang memakai nama Pastein bersifat tidak resmi, tidak berafiliasi, dan tidak dikelola proyek ini — jangan percayakan paste lo ke sana.
+> Pastein ditujukan untuk di-self-host di infrastruktur lo sendiri. Hanya gunakan image resmi dari `ghcr.io/computindo/pastein`. Situs atau mirror pihak ketiga yang memakai nama Pastein bersifat tidak resmi, tidak berafiliasi, dan tidak dikelola proyek ini.
 >
 > Folder `data/` berisi upload pengguna dan **tidak boleh pernah** di-commit ke git.
 
@@ -221,7 +220,7 @@ services:
 Buka `http://localhost:8282` dan mulai menempel. Untuk pemakaian nyata, taruh di belakang reverse proxy lo sendiri dengan HTTPS.
 
 > [!WARNING]
-> **Unduhan resmi saja:** satu-satunya instansi resmi Pastein adalah [p1.naufalisme.my.id](https://p1.naufalisme.my.id), dan satu-satunya image resmi adalah `ghcr.io/computindo/pastein` dari repo ini. Mirror pihak ketiga tidak terverifikasi dan tidak didukung.
+> **Unduhan resmi saja:** satu-satunya image resmi adalah `ghcr.io/computindo/pastein` dari repo ini. Mirror pihak ketiga tidak terverifikasi dan tidak didukung.
 
 ---
 

@@ -20,7 +20,6 @@
   </p>
 
   <p align="center">
-    <a href="https://p1.naufalisme.my.id"><b>Live Demo</b></a> •
     <a href="#features"><b>Features</b></a> •
     <a href="#quick-start"><b>Quick Start</b></a> •
     <a href="#configuration"><b>Configuration</b></a> •
@@ -41,9 +40,9 @@
 <hr />
 
 > [!CAUTION]
-> **OFFICIAL INSTANCE — PASTEIN IS SELF-HOSTED**
+> **SELF-HOSTED PROJECT**
 >
-> The only official instance is **[p1.naufalisme.my.id](https://p1.naufalisme.my.id)**. Any other site or mirror using the Pastein name is unofficial, unaffiliated, and not maintained by this project — don't trust it with your pastes.
+> Pastein is intended to be self-hosted on your own infrastructure. Only pull official images from `ghcr.io/computindo/pastein`. Any third-party site or mirror using the Pastein name is unofficial, unaffiliated, and not maintained by this project.
 >
 > The `data/` folder holds your uploads and must **never** be committed to git.
 
@@ -221,7 +220,7 @@ services:
 Open `http://localhost:8282` and start pasting. Put it behind your own reverse proxy with HTTPS for real use.
 
 > [!WARNING]
-> **Official downloads only:** the only official Pastein instance is [p1.naufalisme.my.id](https://p1.naufalisme.my.id), and the only official image is `ghcr.io/computindo/pastein` from this repository. Third-party mirrors are not verified or supported.
+> **Official downloads only:** the only official container image is `ghcr.io/computindo/pastein` from this repository. Third-party mirrors are not verified or supported.
 
 ---
 
