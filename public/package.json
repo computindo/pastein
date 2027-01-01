@@ -10,7 +10,7 @@
     "@tailwindcss/vite": "^4.1.0",
     "tailwindcss": "^4.1.0",
     "typescript": "^5.7.0",
-    "vite": "^6.2.0"
+    "vite": "^8.4.6"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.2",
