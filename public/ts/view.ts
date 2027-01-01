@@ -1,3 +1,5 @@
+import { renderMarkdown } from './markdown';
+
 function initViewPage(): void {
     const expiryEl = document.getElementById('expiry');
     if (expiryEl) {
@@ -25,6 +27,42 @@ function initViewPage(): void {
 
     const copyBtn = document.getElementById('copy');
     const contentEl = document.getElementById('content');
+    const rawView = document.getElementById('raw-view');
+    const mdView = document.getElementById('markdown-view');
+    const toggleBtn = document.getElementById('toggle-preview') as HTMLButtonElement | null;
+    const rawText = contentEl?.textContent ?? '';
+
+    if (mdView && rawView && toggleBtn && contentEl) {
+        let showingPreview = false;
+        let rendered = false;
+
+        const setPreview = (next: boolean): void => {
+            showingPreview = next;
+            if (showingPreview) {
+                if (!rendered) {
+                    renderMarkdown(mdView, rawText);
+                    rendered = true;
+                }
+                rawView.classList.add('hidden');
+                mdView.classList.remove('hidden');
+                toggleBtn.textContent = 'Raw';
+            } else {
+                mdView.classList.add('hidden');
+                rawView.classList.remove('hidden');
+                toggleBtn.textContent = 'Preview';
+            }
+        };
+
+        toggleBtn.addEventListener('click', () => {
+            setPreview(!showingPreview);
+        });
+
+        const lang = (contentEl.getAttribute('data-language') ?? '').toLowerCase();
+        if (lang === 'markdown') {
+            setPreview(true);
+        }
+    }
+
     if (copyBtn && contentEl) {
         const markCopied = (): void => {
             copyBtn.textContent = 'Tersalin!';
@@ -46,14 +84,13 @@ function initViewPage(): void {
         };
 
         copyBtn.addEventListener('click', () => {
-            const text = contentEl.textContent ?? '';
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard
-                    .writeText(text)
+                    .writeText(rawText)
                     .then(markCopied)
-                    .catch(() => fallbackCopy(text));
+                    .catch(() => fallbackCopy(rawText));
             } else {
-                fallbackCopy(text);
+                fallbackCopy(rawText);
             }
         });
     }

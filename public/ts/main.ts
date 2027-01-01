@@ -1,3 +1,6 @@
+import { createLiveEditor, type LiveEditorHandle } from './editor';
+import { hasMarkdownSyntax } from './markdown';
+
 interface SnippetResponse {
     slug?: string;
     url: string;
@@ -101,15 +104,17 @@ function initIndexPage(): void {
     const attachBtn = document.getElementById('attach-btn') as HTMLButtonElement | null;
     const fileInput = document.getElementById('file-input') as HTMLInputElement | null;
     const fileChips = document.getElementById('file-chips');
-    const content = document.getElementById('content-input') as HTMLTextAreaElement | null;
+    const contentHost = document.getElementById('content-editor');
     const createBtn = document.getElementById('submit-btn') as HTMLButtonElement | null;
     const burnFlag = document.getElementById('burn-flag') as HTMLInputElement | null;
     const dropZone = document.getElementById('paste-form');
     const copyBtn = document.getElementById('copy-btn');
 
-    if (!expirySelect || !attachBtn || !fileInput || !fileChips || !content || !createBtn || !dropZone) {
+    if (!expirySelect || !attachBtn || !fileInput || !fileChips || !contentHost || !createBtn || !dropZone) {
         return;
     }
+
+    let editor: LiveEditorHandle;
 
     const opts = expiryMenu
         ? Array.from(expiryMenu.querySelectorAll<HTMLButtonElement>('.pill-option'))
@@ -212,8 +217,16 @@ function initIndexPage(): void {
     }
 
     const updateSendState = (): void => {
-        createBtn.disabled = selectedFiles.length === 0 && !content.value.trim();
+        createBtn.disabled = selectedFiles.length === 0 && !editor.getValue().trim();
     };
+
+    editor = createLiveEditor(contentHost, {
+        placeholder: 'Tempel teks atau file...',
+        onChange: updateSendState,
+        onEnterSubmit: () => {
+            if (!createBtn.disabled) createBtn.click();
+        },
+    });
     updateSendState();
 
     attachBtn.addEventListener('click', () => {
@@ -279,16 +292,6 @@ function initIndexPage(): void {
         updateSendState();
     }
 
-    content.addEventListener('input', updateSendState);
-
-    // Enter = kirim di desktop (pointer presisi); Shift+Enter = newline; HP/tab tak berubah (pointer coarse)
-    content.addEventListener('keydown', (e) => {
-        if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
-        if (!window.matchMedia('(pointer: fine)').matches) return;
-        e.preventDefault();
-        if (!createBtn.disabled) createBtn.click();
-    });
-
     function getExpiresIn(): number {
         if (burnFlag && burnFlag.checked) return 0;
         const expiry = expirySelect!.value;
@@ -310,7 +313,7 @@ function initIndexPage(): void {
     }
 
     createBtn.addEventListener('click', async () => {
-        const textContent = content.value.trim();
+        const textContent = editor.getValue().trim();
 
         if (selectedFiles.length === 0 && !textContent) {
             alert('Masukkan teks atau pilih file');
@@ -356,12 +359,13 @@ function initIndexPage(): void {
             }
 
             if (textContent) {
+                const detectedLang = hasMarkdownSyntax(textContent) ? 'markdown' : 'plaintext';
                 const response = await fetch('/api/snippets', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         content: textContent,
-                        language: 'plaintext',
+                        language: detectedLang,
                         expires_in: expires,
                         burn,
                     }),
@@ -372,7 +376,7 @@ function initIndexPage(): void {
                     const slug = data.slug || data.url.split('/').pop() || '';
                     const realUrl = `${window.location.origin}/${slug}`;
                     showResult(realUrl);
-                    content.value = '';
+                    editor.setValue('');
                     anySuccess = true;
                     toast('✓ Link berhasil dibuat!', 'success');
                 } else {
@@ -412,7 +416,7 @@ function initIndexPage(): void {
 
 document.addEventListener('DOMContentLoaded', () => {
     initGreeting();
-    if (document.getElementById('content-input')) {
+    if (document.getElementById('content-editor')) {
         initIndexPage();
     }
 });

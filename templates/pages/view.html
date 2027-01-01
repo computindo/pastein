@@ -21,6 +21,7 @@
                 {{if .IsFile}}
                 <a class="btn-secondary" href="{{.FileURL}}" download>Download</a>
                 {{else}}
+                <button type="button" id="toggle-preview" class="btn-secondary">Preview</button>
                 <button type="button" id="copy" class="btn-secondary">Copy Isi</button>
                 {{end}}
             </div>
@@ -29,7 +30,8 @@
             {{if .IsFile}}
             <div class="file-display"><div class="file-name">{{.Filename}}</div><div class="file-size">{{.Size}} bytes · {{.Mime}}</div></div>
             {{else}}
-            <pre><code id="content">{{.Content}}</code></pre>
+            <pre id="raw-view"><code id="content" data-language="{{.Language}}">{{.Content}}</code></pre>
+            <div id="markdown-view" class="markdown-body hidden"></div>
             {{end}}
         </div>
     </div>
