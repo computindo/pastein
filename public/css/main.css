@@ -558,13 +558,13 @@ button:focus-visible, a:focus-visible, select:focus-visible, textarea:focus-visi
 }
 
 .composer-editor .cm-md-bullet {
-    color: var(--brand-text);
+    color: var(--foreground);
     font-weight: 700;
     padding-right: 2px;
 }
 
 .composer-editor .cm-md-list-num {
-    color: var(--brand-text);
+    color: var(--foreground);
 }
 
 .composer-editor .cm-md-hr-wrap {
