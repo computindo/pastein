@@ -86,6 +86,73 @@ function isRangeTouched(state: EditorState, from: number, to: number): boolean {
     return false;
 }
 
+function isMarkerStrictlyTouched(state: EditorState, from: number, to: number): boolean {
+    for (const r of state.selection.ranges) {
+        if (r.empty) {
+            // Caret at `to` means the user just finished typing the marker and is typing content.
+            if (r.from >= from && r.from < to) return true;
+        } else if (r.from < to && r.to > from) {
+            return true;
+        }
+    }
+    return false;
+}
+
+function insertNewlineWithList(view: EditorView): boolean {
+    if (view.composing) return false;
+    const { state } = view;
+    if (state.selection.ranges.length !== 1) return false;
+    const sel = state.selection.main;
+    const line = state.doc.lineAt(sel.from);
+
+    // Bullet list continuation: "- item" or "* item"
+    const bulletMatch = /^(\s*)([-*]) (.*)$/.exec(line.text);
+    if (bulletMatch) {
+        const markerEnd = line.from + bulletMatch[1].length + 2;
+        if (sel.from < markerEnd) return false;
+        if (sel.empty && sel.from === line.to && bulletMatch[3].trim() === '') {
+            view.dispatch({
+                changes: { from: line.from, to: line.to, insert: '' },
+                selection: { anchor: line.from },
+                scrollIntoView: true,
+            });
+            return true;
+        }
+        const insert = `\n${bulletMatch[1]}${bulletMatch[2]} `;
+        view.dispatch({
+            changes: { from: sel.from, to: sel.to, insert },
+            selection: { anchor: sel.from + insert.length },
+            scrollIntoView: true,
+        });
+        return true;
+    }
+
+    // Numbered list continuation: "1. item" -> "2. "
+    const numMatch = /^(\s*)(\d+)\. (.*)$/.exec(line.text);
+    if (numMatch) {
+        const markerEnd = line.from + numMatch[1].length + numMatch[2].length + 2;
+        if (sel.from < markerEnd) return false;
+        if (sel.empty && sel.from === line.to && numMatch[3].trim() === '') {
+            view.dispatch({
+                changes: { from: line.from, to: line.to, insert: '' },
+                selection: { anchor: line.from },
+                scrollIntoView: true,
+            });
+            return true;
+        }
+        const nextNum = parseInt(numMatch[2], 10) + 1;
+        const insert = `\n${numMatch[1]}${nextNum}. `;
+        view.dispatch({
+            changes: { from: sel.from, to: sel.to, insert },
+            selection: { anchor: sel.from + insert.length },
+            scrollIntoView: true,
+        });
+        return true;
+    }
+
+    return false;
+}
+
 function isSafeUrl(url: string): boolean {
     return /^https?:\/\/\S+$/i.test(url.trim());
 }
@@ -243,7 +310,7 @@ function buildDecorations(view: EditorView): DecorationSet {
             entries.push({ from: line.from, to: line.from, deco: quoteLineDeco, kind: 0 });
             const markerLen = quoteMatch[1].length;
             const absEnd = line.from + markerLen;
-            if (!isRangeTouched(state, line.from, absEnd)) {
+            if (!isMarkerStrictlyTouched(state, line.from, absEnd)) {
                 entries.push({ from: line.from, to: absEnd, deco: hideDeco, kind: 1 });
             } else {
                 entries.push({ from: line.from, to: absEnd, deco: markerMutedMark, kind: 1 });
@@ -256,7 +323,7 @@ function buildDecorations(view: EditorView): DecorationSet {
                 entries.push({ from: line.from, to: line.from, deco: listLineDeco, kind: 0 });
                 const markerFrom = line.from + bulletMatch[1].length;
                 const markerTo = markerFrom + bulletMatch[2].length;
-                if (!isRangeTouched(state, markerFrom, markerTo)) {
+                if (!isMarkerStrictlyTouched(state, markerFrom, markerTo)) {
                     entries.push({ from: markerFrom, to: markerTo, deco: bulletDeco, kind: 1 });
                 } else {
                     entries.push({ from: markerFrom, to: markerTo, deco: markerMutedMark, kind: 1 });
@@ -324,13 +391,18 @@ export function createLiveEditor(
     const enterBinding = Prec.high(
         keymap.of([
             {
+                key: 'Shift-Enter',
+                run: (view) => insertNewlineWithList(view),
+            },
+            {
                 key: 'Enter',
                 run: (view) => {
-                    if (!options.onEnterSubmit) return false;
                     if (view.composing) return false;
-                    if (!window.matchMedia('(pointer: fine)').matches) return false;
-                    options.onEnterSubmit();
-                    return true;
+                    if (options.onEnterSubmit && window.matchMedia('(pointer: fine)').matches) {
+                        options.onEnterSubmit();
+                        return true;
+                    }
+                    return insertNewlineWithList(view);
                 },
             },
         ]),
